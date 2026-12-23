@@ -5,6 +5,15 @@
   const SUBJ = D.subjects;                       // { keikaku: '計画', ... }
   const QS = D.questions;
   const QMAP = Object.fromEntries(QS.map(q => [q.id, q]));
+  const JR = D.jitsurei || [];
+  const JRMAP = Object.fromEntries(JR.map(j => [j.id, j]));
+  const isMain = q => !q.auto && !q.jr;   // 科目別・模試に使う問題
+  // 一問一答：4択の肢（build.py が ○× を二重に確かめたもの）と実例集の○×
+  const OQ_SUBJ = Object.assign({}, SUBJ, JR.length ? { jr: '計画の実例' } : {});
+  const OQ = [];
+  QS.forEach(q => { if (!isMain(q)) return; q.choices.forEach((c, ci) => { if (c.tf === true || c.tf === false) OQ.push({ id: `oq:${q.id}-${ci}`, ver: q.ver, subject: q.subject, topic: q.topic, head: q.head || '', t: c.t, ans: c.tf, exp: c.exp, src: q.id }); }); });
+  JR.forEach(j => (j.oq || []).forEach((x, k) => OQ.push({ id: `oq:jr-${j.id}-${k}`, ver: 1, subject: 'jr', topic: j.category || j.book, head: '計画の実例（' + (j.category || j.book) + '）', t: x.t, ans: x.ans, exp: x.exp, jr: j.id })));
+  const OQMAP = Object.fromEntries(OQ.map(x => [x.id, x]));
   const KEY = 'k1q.v1';
   const APP_ID = 'k1q';
   // 本試験の構成（R8）。基準点は年ごとに補正されるので参考値
@@ -22,7 +31,7 @@
   const FONTS = { 小: 14, 中: 16, 大: 19 };
 
   // ---------- 保存 ----------
-  const blank = () => ({ v: 1, hist: {}, bm: {}, session: null, font: '中', lastExport: 0, cardsKnown: {} });
+  const blank = () => ({ v: 1, hist: {}, bm: {}, session: null, oqs: null, font: '中', lastExport: 0, cardsKnown: {} });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { S = blank(); }
@@ -46,7 +55,7 @@
   const record = (q, ok) => { (S.hist[q.id] = S.hist[q.id] || []).push([Date.now(), ok, q.ver]); };
 
   function subjStats(subj) {
-    const list = QS.filter(q => q.subject === subj);
+    const list = QS.filter(q => q.subject === subj && isMain(q));
     let tried = 0, ok = 0, n = 0, c = 0;
     list.forEach(q => { const a = attempts(q); if (a.length) { tried++; if (a[a.length - 1][1]) ok++; } n += a.length; c += a.filter(x => x[1]).length; });
     return { total: list.length, tried, lastOk: ok, rate: pct(c, n), n };
@@ -76,7 +85,7 @@
     const m = MOCKS.find(x => x.key === key);
     let qids = [], short = [];
     m.subj.forEach(s => {
-      const pool = QS.filter(q => q.subject === s && !q.auto);
+      const pool = QS.filter(q => q.subject === s && isMain(q));
       const need = EXAM.count[s];
       if (pool.length < need) short.push(`${SUBJ[s]} ${pool.length}/${need}`);
       qids = qids.concat(shuffle(pool).slice(0, need).map(q => q.id));
@@ -90,7 +99,7 @@
     const ses = S.session && !S.session.done ? S.session : null;
     const histN = Object.keys(S.hist).length;
     const needExport = histN > 0 && Date.now() - (S.lastExport || 0) > 14 * 864e5;
-    const all = QS.filter(q => !q.auto);
+    const all = QS.filter(isMain);
     let h = '';
     if (ses) {
       const answered = Object.keys(ses.picks).length;
@@ -107,6 +116,15 @@
     });
     const nCard = QS.filter(q => q.auto).length;
     if (nCard) h += `<button class="row" data-go="#/setup/card"><span class="name">作品カード問題（計画）</span><span class="num">${nCard}問</span></button>`;
+    const nJr = QS.filter(q => q.jr).length;
+    if (nJr) h += `<button class="row" data-go="#/setup/jr"><span class="name">計画の実例集（建物を当てる）</span><span class="num">${nJr}問</span></button><button class="row" data-go="#/jr"><span class="name">実例集を写真と解説で見る</span><span class="num">${JR.length}件</span></button>`;
+    h += `</div>`;
+    h += `<h2>一問一答（○×）</h2><div class="rows">`;
+    Object.keys(OQ_SUBJ).forEach(s => {
+      const L = OQ.filter(x => x.subject === s); if (!L.length) return;
+      const t = L.filter(x => attempts(x).length).length;
+      h += `<button class="row" data-go="#/oqset/${s}"><span class="name">${esc(OQ_SUBJ[s])}</span><span class="num">${t}/${L.length}問</span></button>`;
+    });
     h += `</div>`;
     h += `<h2>模試</h2><div class="rows">`;
     MOCKS.forEach(m => {
@@ -119,7 +137,7 @@
       <button class="row" data-go="#/setup/all/wrong"><span class="name">間違えた問題</span><span class="num">${nW}問</span></button>
       <button class="row" data-go="#/setup/all/new"><span class="name">まだ解いていない問題</span><span class="num">${nN}問</span></button>
       <button class="row" data-go="#/setup/all/bm"><span class="name">ブックマーク</span><span class="num">${nB}問</span></button></div>`;
-    h += `<p class="small" style="margin-top:24px">全 ${all.length} 問（オリジナル問題）。法令は ${esc(D.lawDate || '')} 施行のものを基準にしています。</p>`;
+    h += `<p class="small" style="margin-top:24px">4択 ${all.length} 問・一問一答 ${OQ.length} 問${JR.length ? `・実例 ${JR.length} 件` : ''}（オリジナル問題）。法令は ${esc(D.lawDate || '')} 施行のものを基準にしています。</p>`;
     $app.innerHTML = h;
     $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     $app.querySelectorAll('[data-mock]').forEach(b => b.onclick = () => startMock(b.dataset.mock));
@@ -130,10 +148,10 @@
   // ---------- 画面：出題設定 ----------
   function viewSetup(subj, filt) {
     const isCard = subj === 'card';
-    const base = isCard ? QS.filter(q => q.auto) : subj === 'all' ? QS.filter(q => !q.auto) : QS.filter(q => q.subject === subj && !q.auto);
+    const base = isCard ? QS.filter(q => q.auto) : subj === 'jr' ? QS.filter(q => q.jr) : subj === 'all' ? QS.filter(isMain) : QS.filter(q => q.subject === subj && isMain(q));
     const st = { count: 10, filt: filt || 'all', topic: '' };
     const topics = [...new Set(base.map(q => q.topic))];
-    const title = isCard ? '作品カード問題' : subj === 'all' ? '全科目' : SUBJ[subj];
+    const title = isCard ? '作品カード問題' : subj === 'jr' ? '計画の実例集' : subj === 'all' ? '全科目' : SUBJ[subj];
     const FL = { all: 'すべて', wrong: '間違えた', new: '未回答', bm: 'ブックマーク' };
     const pool = () => base.filter(q => (!st.topic || q.topic === st.topic) &&
       (st.filt === 'all' || (st.filt === 'wrong' && isWrong(q)) || (st.filt === 'new' && isNew(q)) || (st.filt === 'bm' && S.bm[q.id])));
@@ -178,7 +196,7 @@
     h += `<div class="progress"><i style="width:${pct(ses.mock ? Object.keys(ses.picks).length : i + (shown ? 1 : 0), n)}%"></i></div>`;
     h += `<div class="small">${esc(SUBJ[q.subject])}・${esc(q.topic)}${q.ref ? '　参考：' + esc(q.ref) : ''}
       <button class="mark ${S.bm[q.id] ? 'on' : ''}" id="bm" style="float:right">${S.bm[q.id] ? '★ ブックマーク中' : '☆ ブックマーク'}</button></div>`;
-    h += `<p class="stem">${esc(q.stem)}</p>`;
+    h += `<p class="stem">${nl(q.stem)}</p>`;
     if (q.fig) h += `<div class="fig"><img src="fig/${esc(q.fig)}" alt="図"></div>`;
     h += `<ol class="choices">`;
     ord.forEach((ci, k) => {
@@ -187,13 +205,14 @@
       if (shown) cls = c.ans ? 'ok' : (pick === ci ? 'ng' : '');
       else if (pick === ci) cls = 'sel';
       h += `<li><button class="choice ${cls}" data-ci="${ci}" ${shown ? 'disabled' : ''}><span class="no">${k + 1}</span><span>${esc(c.t)}</span></button>
-        ${shown ? `<div class="exp">${esc(c.exp)}</div>` : ''}</li>`;
+        ${shown ? `<div class="exp">${esc(remap(c.exp, ord))}</div>` : ''}</li>`;
     });
     h += `</ol>`;
     if (shown) {
       const ok = q.choices[pick] && q.choices[pick].ans;
       h += `<div class="verdict ${ok ? 'ok' : 'ng'}">${ok ? '正解' : '不正解'}（正答 ${ord.findIndex(ci => q.choices[ci].ans) + 1}）</div>`;
-      h += basisHtml(q);
+      h += kaisetsuHtml(q, ord);
+      h += q.jr ? '' : basisHtml(q);
     }
     h += `<div class="qnav">
       <button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>前へ</button>
@@ -248,6 +267,29 @@
     ses.done = true; ses.finished = Date.now(); clearInterval(timerId); save(); go('#/result');
   }
 
+  const nl = s => esc(s).replace(/\n/g, '<br>');
+  // 解説の「肢N」はデータ上の番号。画面の並べ替え（ord）に合わせて番号を付け直す
+  const remap = (t, ord) => !ord ? t : String(t).replace(/肢([1-4１-４])/g, (m, d) => '肢' + (ord.indexOf('１２３４'.includes(d) ? '１２３４'.indexOf(d) : +d - 1) + 1));
+  function kaisetsuHtml(q, ord) {
+    if (q.jr) return jrHtml(JRMAP[q.jr], true);
+    const k = q.kaisetsu; if (!k) return '';
+    const r = t => nl(remap(t, ord));
+    return `<section class="kai"><h3>解説</h3><div class="pt"><b>要点</b><br>${r(k.point)}</div><div class="bd">${r(k.body)}</div>${k.memo ? `<div class="memo"><b>覚え方・注意</b>　${r(k.memo)}</div>` : ''}</section>`;
+  }
+  function photoHtml(j) {
+    const p = j && j.photo; if (!p) return '';
+    const lic = p.license_url ? `<a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license);
+    return `<figure class="ph"><img src="img/jitsurei/${esc(p.img)}" alt="${esc(j.name)}" loading="lazy"><figcaption>写真：${esc(p.author || '作者不明')}／${lic}（縮小して掲載）／<a href="${esc(p.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+  }
+  function jrHtml(j, asKai) {
+    if (!j) return '';
+    const k = j.kaisetsu || {};
+    const facts = [['設計・計画', j.designer], ['年代', [j.year, j.era].filter(Boolean).join('・')], ['国', j.country], ['所在地', j.location]].filter(x => x[1]);
+    return `<section class="kai">${asKai ? `<h3>解説：${esc(j.name)}</h3>` : ''}${photoHtml(j)}
+      <dl class="facts">${facts.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${k.point ? `<div class="pt"><b>試験で問われる点</b><br>${nl(k.point)}</div>` : ''}${k.body ? `<div class="bd">${nl(k.body)}</div>` : ''}
+      ${k.miwake ? `<div class="memo"><b>見分け方</b>　${nl(k.miwake)}</div>` : ''}</section>`;
+  }
   function basisHtml(q) {
     const b = (q.basis || []).map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>` : esc(x.label)).join('　');
     return `<div class="basis">根拠：${b || '—'}${q.note ? `<div style="margin-top:6px">${esc(q.note)}</div>` : ''}</div>`;
@@ -261,7 +303,7 @@
     let ok = 0, n = 0;
     ses.qids.forEach(id => {
       const q = QMAP[id]; if (!q) return;
-      const s = q.auto ? 'card' : q.subject;
+      const s = q.auto ? 'card' : q.jr ? 'jr' : q.subject;
       by[s] = by[s] || { ok: 0, n: 0 };
       by[s].n++; n++;
       const p = ses.picks[id];
@@ -275,7 +317,7 @@
       const need = EXAM.pass[s];
       const good = need === undefined || v.ok >= need;
       if (!good) pass = false;
-      h += `<tr><td>${esc(SUBJ[s] || '作品カード')}</td><td class="${ses.mock && !good ? 'ng' : ''}">${v.ok}</td><td>${v.n}</td>${ses.mock ? `<td>${need ?? '—'}</td>` : ''}</tr>`;
+      h += `<tr><td>${esc(SUBJ[s] || (s === 'jr' ? '計画の実例' : '作品カード'))}</td><td class="${ses.mock && !good ? 'ng' : ''}">${v.ok}</td><td>${v.n}</td>${ses.mock ? `<td>${need ?? '—'}</td>` : ''}</tr>`;
     });
     h += `</table>`;
     if (full) {
@@ -302,9 +344,9 @@
     };
     function showDetail(k) {
       const id = ses.qids[k], q = QMAP[id], p = ses.picks[id], ord = ses.order[id];
-      let d = `<h2>${k + 1}. ${esc(SUBJ[q.subject])}・${esc(q.topic)}</h2><p class="stem">${esc(q.stem)}</p>`;
+      let d = `<h2>${k + 1}. ${esc(SUBJ[q.subject])}・${esc(q.topic)}</h2><p class="stem">${nl(q.stem)}</p>`;
       if (q.fig) d += `<div class="fig"><img src="fig/${esc(q.fig)}" alt="図"></div>`;
-      d += `<ol class="choices">` + ord.map((ci, j) => { const c = q.choices[ci]; return `<li><div class="choice ${c.ans ? 'ok' : p === ci ? 'ng' : ''}"><span class="no">${j + 1}</span><span>${esc(c.t)}</span></div><div class="exp">${esc(c.exp)}</div></li>`; }).join('') + `</ol>` + basisHtml(q);
+      d += `<ol class="choices">` + ord.map((ci, j) => { const c = q.choices[ci]; return `<li><div class="choice ${c.ans ? 'ok' : p === ci ? 'ng' : ''}"><span class="no">${j + 1}</span><span>${esc(c.t)}</span></div><div class="exp">${esc(remap(c.exp, ord))}</div></li>`; }).join('') + `</ol>` + kaisetsuHtml(q, ord) + (q.jr ? '' : basisHtml(q));
       const el = $app.querySelector('#detail'); el.innerHTML = d; el.scrollIntoView();
     }
   }
@@ -313,9 +355,12 @@
   function viewStats() {
     let h = `<h1>記録</h1><table><tr><th>科目</th><th>解いた</th><th>直近正解</th><th>正答率</th></tr>`;
     Object.keys(SUBJ).forEach(s => { const st = subjStats(s); h += `<tr><td>${esc(SUBJ[s])}</td><td>${st.tried}/${st.total}</td><td>${st.lastOk}</td><td>${st.n ? st.rate + '%' : '—'}</td></tr>`; });
+    h += `</table><h2>一問一答</h2><table><tr><th>科目</th><th>解いた</th><th>正答率</th></tr>`;
+    Object.keys(OQ_SUBJ).forEach(s => { const L = OQ.filter(x => x.subject === s); if (!L.length) return; let t = 0, n = 0, c = 0; L.forEach(x => { const a = attempts(x); if (a.length) t++; n += a.length; c += a.filter(y => y[1]).length; }); h += `<tr><td>${esc(OQ_SUBJ[s])}</td><td>${t}/${L.length}</td><td>${n ? pct(c, n) + '%' : '—'}</td></tr>`; });
     h += `</table><h2>苦手な分野（正答率の低い順、3回以上解いたもの）</h2>`;
     const tp = {};
-    QS.forEach(q => { const a = attempts(q); if (!a.length) return; const k = (q.auto ? '作品カード' : SUBJ[q.subject]) + '・' + q.topic; tp[k] = tp[k] || { n: 0, c: 0 }; tp[k].n += a.length; tp[k].c += a.filter(x => x[1]).length; });
+    QS.forEach(q => { const a = attempts(q); if (!a.length) return; const k = (q.auto ? '作品カード' : q.jr ? '計画の実例' : SUBJ[q.subject]) + '・' + q.topic; tp[k] = tp[k] || { n: 0, c: 0 }; tp[k].n += a.length; tp[k].c += a.filter(x => x[1]).length; });
+    OQ.forEach(q => { const a = attempts(q); if (!a.length) return; const k = '一問一答・' + OQ_SUBJ[q.subject] + '・' + q.topic; tp[k] = tp[k] || { n: 0, c: 0 }; tp[k].n += a.length; tp[k].c += a.filter(x => x[1]).length; });
     const rows = Object.entries(tp).filter(([, v]) => v.n >= 3).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n).slice(0, 15);
     if (!rows.length) h += `<p class="empty">まだ記録がありません。問題を解くとここに出ます。</p>`;
     else h += `<table><tr><th>分野</th><th>回答</th><th>正答率</th></tr>` + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.n}</td><td>${pct(v.c, v.n)}%</td></tr>`).join('') + `</table>`;
@@ -324,6 +369,95 @@
     const dl = Object.entries(days).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 14);
     h += `<h2>日ごとの回答数（直近14日）</h2>` + (dl.length ? `<table>` + dl.map(([d, n]) => `<tr><td>${d}</td><td>${n}問</td></tr>`).join('') + `</table>` : `<p class="empty">まだ記録がありません。</p>`);
     $app.innerHTML = h;
+  }
+
+  // ---------- 画面：一問一答 ----------
+  function viewOqSet(subj) {
+    const base = OQ.filter(x => x.subject === subj);
+    const st = { count: 20, filt: 'all', topic: '' };
+    const topics = [...new Set(base.map(x => x.topic))];
+    const FL = { all: 'すべて', wrong: '間違えた', new: '未回答' };
+    const pool = () => base.filter(x => (!st.topic || x.topic === st.topic) && (st.filt === 'all' || (st.filt === 'wrong' && isWrong(x)) || (st.filt === 'new' && isNew(x))));
+    const draw = () => {
+      const p = pool();
+      let h = `<h1>一問一答：${esc(OQ_SUBJ[subj] || '')}</h1>`;
+      h += `<div class="muted">出題数</div><div class="seg" data-k="count">` + [20, 50, 0].map(n => `<button data-v="${n}" class="${st.count === n ? 'on' : ''}">${n || '全部'}</button>`).join('') + `</div>`;
+      h += `<div class="muted">対象</div><div class="seg" data-k="filt">` + Object.entries(FL).map(([k, v]) => `<button data-v="${k}" class="${st.filt === k ? 'on' : ''}">${v}</button>`).join('') + `</div>`;
+      if (topics.length > 1) h += `<div class="muted">分野</div><select id="topic"><option value="">すべての分野</option>` + topics.map(t => `<option ${st.topic === t ? 'selected' : ''}>${esc(t)}</option>`).join('') + `</select>`;
+      h += `<p class="muted">該当 ${p.length} 問</p><div class="btns"><button class="btn pri" id="start" ${p.length ? '' : 'disabled'}>始める</button><a class="btn ghost" href="#/">戻る</a></div>`;
+      if (!p.length) h += `<p class="empty">${st.filt === 'wrong' ? '間違えた問題はありません。' : st.filt === 'new' ? 'すべて解きました。' : '問題がありません。'}</p>`;
+      $app.innerHTML = h;
+      $app.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => { st[seg.dataset.k] = seg.dataset.k === 'count' ? +b.dataset.v : b.dataset.v; draw(); }));
+      const ts = $app.querySelector('#topic'); if (ts) ts.onchange = () => { st.topic = ts.value; draw(); };
+      $app.querySelector('#start').onclick = () => {
+        S.oqs = { title: '一問一答：' + OQ_SUBJ[subj] + (st.filt !== 'all' ? '・' + FL[st.filt] : ''), subj, ids: pickQuestions(p, st.count), idx: 0, picks: {} };
+        save(); go('#/oq');
+      };
+    };
+    draw();
+  }
+  function viewOq() {
+    const ses = S.oqs;
+    if (!ses || !ses.ids.length) { go('#/'); return; }
+    if (ses.idx >= ses.ids.length) return viewOqEnd();
+    const x = OQMAP[ses.ids[ses.idx]];
+    if (!x) { ses.ids.splice(ses.idx, 1); save(); return render(); }
+    const pick = ses.picks[x.id];
+    const done = pick !== undefined;
+    const n = ses.ids.length, i = ses.idx;
+    let h = `<div class="qhead"><span>${esc(ses.title)}　${i + 1}/${n}</span></div><div class="progress"><i style="width:${pct(i + (done ? 1 : 0), n)}%"></i></div>`;
+    h += `<div class="small">${esc(OQ_SUBJ[x.subject])}・${esc(x.topic)}</div>`;
+    if (x.head) h += `<div class="oqhead">${esc(x.head)}</div>`;
+    h += `<p class="oqt">${esc(x.t)}</p>`;
+    h += `<div class="tf"><button class="btn tfb ${done ? (x.ans ? 'ok' : pick === true ? 'ng' : '') : ''}" data-v="1" ${done ? 'disabled' : ''}>○ 正しい</button><button class="btn tfb ${done ? (!x.ans ? 'ok' : pick === false ? 'ng' : '') : ''}" data-v="0" ${done ? 'disabled' : ''}>× 誤り</button></div>`;
+    if (done) {
+      const ok = pick === x.ans;
+      h += `<div class="verdict ${ok ? 'ok' : 'ng'}">${ok ? '正解' : '不正解'}（答え ${x.ans ? '○' : '×'}）</div><div class="kai"><div class="bd">${nl(x.exp)}</div></div>`;
+      if (x.src && QMAP[x.src] && QMAP[x.src].kaisetsu) { const sq = QMAP[x.src]; h += `<details class="more"><summary>元の4択問題と解説を見る</summary><p class="stem">${nl(sq.stem)}</p><ol class="choices">${sq.choices.map((c, ci) => `<li><div class="choice ${c.ans ? 'ok' : ''}"><span class="no">${ci + 1}</span><span>${esc(c.t)}</span></div></li>`).join('')}</ol>${kaisetsuHtml(sq, [0, 1, 2, 3])}</details>`; }
+      if (x.jr && JRMAP[x.jr]) h += `<details class="more" open><summary>${esc(JRMAP[x.jr].name)} の解説</summary>${jrHtml(JRMAP[x.jr], false)}</details>`;
+    }
+    h += `<div class="qnav"><button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>前へ</button><button class="btn pri" id="next" ${done ? '' : 'disabled'}>${i < n - 1 ? '次へ' : '結果を見る'}</button></div>`;
+    $app.innerHTML = h; window.scrollTo(0, 0);
+    $app.querySelectorAll('.tfb').forEach(b => b.onclick = () => { const v = b.dataset.v === '1'; ses.picks[x.id] = v; record(x, v === x.ans); save(); render(); });
+    $app.querySelector('#prev').onclick = () => { ses.idx--; save(); render(); };
+    $app.querySelector('#next').onclick = () => { ses.idx++; save(); render(); };
+  }
+  function viewOqEnd() {
+    const ses = S.oqs;
+    const ok = ses.ids.filter(id => OQMAP[id] && ses.picks[id] === OQMAP[id].ans).length;
+    const wrong = ses.ids.filter(id => OQMAP[id] && ses.picks[id] !== OQMAP[id].ans);
+    let h = `<h1>${esc(ses.title)} の結果</h1><p><span class="big">${ok}/${ses.ids.length}</span>　正答率 ${pct(ok, ses.ids.length)}%</p><div class="rows">`;
+    ses.ids.forEach((id, k) => { const x = OQMAP[id]; if (!x) return; const g = ses.picks[id] === x.ans; h += `<div class="row"><span class="num" style="min-width:2.5em">${k + 1}</span><span class="name">${esc(x.t.slice(0, 44))}…</span><span style="color:var(--${g ? 'ok' : 'ng'})">${g ? '○' : '×'}</span></div>`; });
+    h += `</div><div class="btns"><button class="btn pri" id="home">ホームへ</button>${wrong.length ? '<button class="btn" id="retry">間違えた問題をもう一度</button>' : ''}</div>`;
+    $app.innerHTML = h;
+    $app.querySelector('#home').onclick = () => { S.oqs = null; save(); go('#/'); };
+    const rt = $app.querySelector('#retry'); if (rt) rt.onclick = () => { S.oqs = { title: '間違えた問題（一問一答）', subj: ses.subj, ids: wrong, idx: 0, picks: {} }; save(); render(); };
+  }
+
+  // ---------- 画面：実例集 ----------
+  function viewJr(id) {
+    if (!JR.length) { $app.innerHTML = `<h1>実例集</h1><p class="empty">実例集のデータがありません。</p>`; return; }
+    if (id && JRMAP[id]) {
+      const j = JRMAP[id];
+      const L = viewJr.list || JR.map(x => x.id); const k = L.indexOf(id);
+      let h = `<p class="small"><a href="#/jr">実例集</a>　${esc(j.book)}・${esc(j.category || '')}</p><h1>${esc(j.name)}</h1>` + jrHtml(j, false);
+      if (j.oq && j.oq.length) h += `<h2>確かめる（○×）</h2><ol class="choices">` + j.oq.map(x => `<li><details class="more"><summary>${esc(x.t)}</summary><div class="exp" style="margin-left:0"><b style="color:var(--${x.ans ? 'ok' : 'ng'})">${x.ans ? '○' : '×'}</b>　${esc(x.exp)}</div></details></li>`).join('') + `</ol>`;
+      h += `<div class="qnav"><button class="btn" id="jp" ${k <= 0 ? 'disabled' : ''}>前へ</button><a class="btn" href="#/jr">一覧</a><button class="btn pri" id="jn" ${k < 0 || k >= L.length - 1 ? 'disabled' : ''}>次へ</button></div>`;
+      $app.innerHTML = h; window.scrollTo(0, 0);
+      const pv = $app.querySelector('#jp'); if (pv) pv.onclick = () => go('#/jr/' + L[k - 1]);
+      const nx = $app.querySelector('#jn'); if (nx) nx.onclick = () => go('#/jr/' + L[k + 1]);
+      return;
+    }
+    const st = viewJr.st = viewJr.st || { book: '', q: '' };
+    const books = [...new Set(JR.map(j => j.book))];
+    const L = JR.filter(j => (!st.book || j.book === st.book) && (!st.q || (j.name + j.designer + j.location + j.country).includes(st.q)));
+    viewJr.list = L.map(j => j.id);
+    let h = `<h1>計画の実例集</h1><div class="seg" id="bk"><button data-v="" class="${!st.book ? 'on' : ''}">すべて</button>` + books.map(b => `<button data-v="${esc(b)}" class="${st.book === b ? 'on' : ''}">${esc(b)}</button>`).join('') + `</div>`;
+    h += `<div class="btns"><input type="search" id="q" placeholder="名称・設計者・所在地で探す" value="${esc(st.q)}" style="flex:1"><a class="btn pri" href="#/setup/jr">4択で解く</a></div><p class="small">${L.length} 件</p><div class="rows">`;
+    h += L.map(j => `<a class="row jrow" href="#/jr/${j.id}">${j.photo ? `<img src="img/jitsurei/${esc(j.photo.img)}" alt="" loading="lazy">` : '<span class="noph"></span>'}<span class="name">${esc(j.name)}<br><span class="small">${esc([j.designer, j.year || j.era, j.country].filter(Boolean).join('・'))}</span></span></a>`).join('') + `</div>`;
+    $app.innerHTML = h;
+    $app.querySelectorAll('#bk button').forEach(b => b.onclick = () => { st.book = b.dataset.v; viewJr(); });
+    const qi = $app.querySelector('#q'); qi.onchange = () => { st.q = qi.value.trim(); viewJr(); };
   }
 
   // ---------- 画面：作品カード ----------
@@ -437,10 +571,18 @@
       case 'result': return viewResult();
       case 'stats': return viewStats();
       case 'cards': return viewCards();
+      case 'oqset': return viewOqSet(p[1] || 'keikaku');
+      case 'oq': return viewOq();
+      case 'jr': return viewJr(p[1]);
       case 'settings': return viewSettings();
       default: return viewHome();
     }
   }
+  // 上の帯：作品カードは手元版（データがあるとき）だけ。実例集があれば帯に出す
+  const nav = document.querySelector('.bar nav');
+  const navCards = nav && nav.querySelector('a[href="#/cards"]');
+  if (navCards && !(D.cards || []).length) navCards.remove();
+  if (nav && JR.length) { const a = document.createElement('a'); a.href = '#/jr'; a.textContent = '実例集'; nav.insertBefore(a, nav.firstChild); }
   window.addEventListener('hashchange', render);
   render();
 
