@@ -21,16 +21,20 @@
     JR.forEach(j => (j.oq || []).forEach((x, k) => OQ.push({ id: `oq:jr-${j.id}-${k}`, ver: 1, subject: 'jr', topic: j.category || j.book, head: '計画の実例（' + (j.category || j.book) + '）', t: x.t, ans: x.ans, exp: x.exp, jr: j.id })));
     OQMAP = Object.fromEntries(OQ.map(x => [x.id, x]));
   }
-  const ready = new Promise(res => {
-    const parts = (D.parts || []).filter(s => !document.querySelector(`script[src="data_${s}.js"]`));
-    let n = parts.length; if (!n) return res();
-    parts.forEach(s => {
-      const el = document.createElement('script'); el.src = `data_${s}.js`; el.async = true;
-      el.onload = () => { if (--n === 0) res(); };
-      el.onerror = () => { loadErr.push(s); if (--n === 0) res(); };
-      document.head.appendChild(el);
-    });
-  }).then(() => { initData(); isReady = true; document.documentElement.dataset.ready = loadErr.length ? 'error' : '1'; });
+  // 読む順：科目の問題（data_<科目>.js）を並行して読み、そろったら実例集（data_jr.js）を読む（回線を取り合わないように）
+  let jrOk = false;
+  const parts = (D.parts || []).filter(s => !document.querySelector(`script[src="data_${s}.js"]`));
+  const loadPart = s => new Promise(res => {
+    const el = document.createElement('script'); el.src = `data_${s}.js`; el.async = true;
+    el.onload = () => res(); el.onerror = () => { loadErr.push(s); res(); };
+    document.head.appendChild(el);
+  });
+  // ホームを描いて最初の表示が済んでから読み始める（大きなデータの実行で最初の表示が遅れないように）
+  const painted = new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 300); });   // 裏のタブでは rAF が止まるので 0.3 秒でも始める
+  const ready = painted.then(() => Promise.all(parts.filter(s => s !== 'jr').map(loadPart)))
+    .then(() => { initData(); isReady = true; document.documentElement.dataset.subj = '1'; });
+  const jrReady = ready.then(() => parts.includes('jr') ? loadPart('jr') : null)
+    .then(() => { initData(); jrOk = true; document.documentElement.dataset.ready = loadErr.length ? 'error' : '1'; });
   const CH = D.chapters || {};   // 科目ごとの章（出題テーマ表のタグ順）
   const chOrder = (subj, list) => { const o = CH[subj] || []; return [...list].sort((a, b) => (o.indexOf(a) + 1 || 999) - (o.indexOf(b) + 1 || 999)); };
   // 出典：オリジナル（src なし）／過去問の論点（kakomon）／模試の論点（moshi）
@@ -792,6 +796,14 @@
 
   // ---------- ルーター ----------
   const TAB_OF = { '': 'home', subjects: 'subj', ch: 'subj', setup: 'subj', oqset: 'subj', oqhome: 'subj', trend: 'home', year: 'home', mock: 'home', review: 'review', stats: 'stats' };
+  // 実例集のデータが要る画面（実例集・実例の4択と一問一答・実例を含む途中の回・記録の一覧）
+  function needJr(p) {
+    if (p[0] === 'jr' || p[0] === 'stats' || p[0] === 'subjects' || p[0] === 'oqhome' || p[0] === 'review') return true;
+    if ((p[0] === 'setup' || p[0] === 'oqset') && (p[1] === 'jr' || (p[0] === 'oqset' && p[1] === 'all'))) return true;
+    if ((p[0] === 'quiz' || p[0] === 'result') && S.session && S.session.qids.some(id => id.startsWith('jr-'))) return true;
+    if (p[0] === 'oq' && S.oqs && S.oqs.ids.some(id => id.startsWith('oq:jr-'))) return true;
+    return false;
+  }
   function render() {
     clearInterval(timerId);
     const p = (location.hash || '#/').slice(2).split('/');
@@ -799,7 +811,7 @@
     document.body.classList.toggle('inq', inQuiz);
     document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (TAB_OF[p[0]] || '')));
     if (loadErr.length) { $app.innerHTML = `<h1>問題データを読めませんでした</h1><p class="muted">${loadErr.map(x => esc(SUBJ[x] || x)).join('・')} のデータを読み込めませんでした。通信できる所で開き直してください（記録は残っています）。</p>`; return; }
-    if (!isReady && p[0] !== '') { $app.innerHTML = `<p class="empty">読み込み中…</p>`; return; }
+    if ((!isReady && p[0] !== '') || (!jrOk && needJr(p))) { $app.innerHTML = `<p class="empty">読み込み中…</p>`; return; }
     switch (p[0]) {
       case '': return viewHome();
       case 'subjects': return viewSubjects();
@@ -826,12 +838,16 @@
   const navCards = nav && nav.querySelector('a[href="#/cards"]');
   if (navCards && !(D.cards || []).length) navCards.remove();
   const navJr = nav && nav.querySelector('a[href="#/jr"]');
-  ready.then(() => { if (navJr && !JR.length) navJr.remove(); });
+  jrReady.then(() => { if (navJr && !JR.length) navJr.remove(); });
   window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
   render();
-  ready.then(() => { const y = window.scrollY; render(); window.scrollTo(0, y); });
+  const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+  ready.then(rerender);
+  jrReady.then(() => { if (needJr((location.hash || '#/').slice(2).split('/'))) rerender(); });
 
+  // service worker は全データを読み終え、load の後に登録する（初回の読み込みと回線を取り合わないように）
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    jrReady.then(() => new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })))
+      .then(() => navigator.serviceWorker.register('sw.js')).catch(() => {});
   }
 })();
