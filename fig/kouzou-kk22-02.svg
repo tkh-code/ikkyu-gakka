@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260" viewBox="0 0 520 260">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="50.0,60.0 118.0,60.0 118.0,128.0 50.0,128.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<text x="84.0" y="168.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">梁A</text>
+<polygon points="220.0,60.0 254.0,60.0 254.0,94.0 220.0,94.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="254.0,60.0 288.0,60.0 288.0,94.0 254.0,94.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="220.0,94.0 254.0,94.0 254.0,128.0 220.0,128.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="254.0,94.0 288.0,94.0 288.0,128.0 254.0,128.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<text x="254.0" y="168.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">梁B</text>
+<polygon points="390.0,60.0 424.0,60.0 424.0,128.0 390.0,128.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="424.0,60.0 458.0,60.0 458.0,128.0 424.0,128.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<text x="424.0" y="168.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">梁C</text>
+<line x1="50.0" y1="46.0" x2="118.0" y2="46.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="50.0" y1="40.0" x2="50.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="118.0" y1="40.0" x2="118.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="84.0" y="40.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">2a</text>
+<line x1="132.0" y1="60.0" x2="132.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="126.0" y1="60.0" x2="138.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="126.0" y1="128.0" x2="138.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="140.0" y="99.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2a</text>
+<line x1="220.0" y1="46.0" x2="288.0" y2="46.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="220.0" y1="40.0" x2="220.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="288.0" y1="40.0" x2="288.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="254.0" y="40.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">2a</text>
+<line x1="302.0" y1="60.0" x2="302.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="296.0" y1="60.0" x2="308.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="296.0" y1="128.0" x2="308.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="310.0" y="99.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2a</text>
+<line x1="390.0" y1="46.0" x2="458.0" y2="46.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="390.0" y1="40.0" x2="390.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="458.0" y1="40.0" x2="458.0" y2="52.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="424.0" y="40.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">2a</text>
+<line x1="472.0" y1="60.0" x2="472.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="466.0" y1="60.0" x2="478.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="466.0" y1="128.0" x2="478.0" y2="128.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="480.0" y="99.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2a</text>
+<text x="260.0" y="230.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">断面図（梁B は 4 本、梁C は 2 本の材を重ねたもの）</text>
+</svg>

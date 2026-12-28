@@ -15,13 +15,25 @@
 <header class="bar">
   <a href="#/" class="brand">一級建築士 学科</a>
   <nav>
-    <a href="#/stats">記録</a>
-    <a href="#/cards">作品カード</a>
+    <a href="#/subjects" class="pc">科目</a>
+    <a href="#/trend" class="pc">傾向</a>
+    <a href="#/year" class="pc">年度別</a>
+    <a href="#/review" class="pc">復習</a>
+    <a href="#/jr" class="pc">実例集</a>
+    <a href="#/stats" class="pc">記録</a>
+    <a href="#/cards" class="pc">作品カード</a>
     <a href="#/settings">設定</a>
   </nav>
 </header>
 <main id="app"></main>
+<nav class="tabs" id="tabs">
+  <a href="#/" data-tab="home">ホーム</a>
+  <a href="#/subjects" data-tab="subj">科目</a>
+  <a href="#/review" data-tab="review">復習</a>
+  <a href="#/stats" data-tab="stats">記録</a>
+</nav>
 <script src="data.js"></script>
+<!-- 科目ごとの問題 data_<科目>.js は app.js が起動後に並行して読む -->
 <script src="app.js"></script>
 </body>
 </html>

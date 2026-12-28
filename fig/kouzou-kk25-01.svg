@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="60.0,60.0 170.0,60.0 170.0,220.0 60.0,220.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="40.0" y1="140.0" x2="190.0" y2="140.0" stroke="#000" stroke-width="1" stroke-linecap="round"/>
+<circle cx="115.0" cy="110.0" r="4" fill="#000" stroke="#000" stroke-width="2"/>
+<text x="123.0" y="106.0" font-family="sans-serif" font-size="17" text-anchor="start" font-style="italic" fill="#000">N</text>
+<line x1="200.0" y1="110.0" x2="200.0" y2="140.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="194.0" y1="110.0" x2="206.0" y2="110.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="194.0" y1="140.0" x2="206.0" y2="140.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="208.0" y="130.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">e</text>
+<line x1="60.0" y1="250.0" x2="170.0" y2="250.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="60.0" y1="244.0" x2="60.0" y2="256.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="170.0" y1="244.0" x2="170.0" y2="256.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="115.0" y="244.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">B</text>
+<line x1="26.0" y1="60.0" x2="26.0" y2="220.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="20.0" y1="60.0" x2="32.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="20.0" y1="220.0" x2="32.0" y2="220.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="18.0" y="145.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">D</text>
+<text x="115.0" y="290.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">断面（N は図心から e の位置）</text>
+<line x1="330.0" y1="60.0" x2="330.0" y2="220.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<polygon points="330.0,60.0 430.0,60.0 380.0,220.0 330.0,220.0" fill="#ddd" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="434.0" y="66.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2σ0</text>
+<text x="384.0" y="224.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">σ0</text>
+<text x="370.0" y="290.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">垂直応力度分布（すべて圧縮）</text>
+</svg>
