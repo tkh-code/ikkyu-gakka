@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400">
+<rect width="100%" height="100%" fill="#fff"/>
+<line x1="300.0" y1="340.0" x2="300.0" y2="100.0" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+<line x1="300.0" y1="100.0" x2="140.0" y2="100.0" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+<line x1="278.0" y1="340.0" x2="322.0" y2="340.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<line x1="278.0" y1="340.0" x2="272.0" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="286.8" y1="340.0" x2="280.8" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="295.6" y1="340.0" x2="289.6" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="304.4" y1="340.0" x2="298.4" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="313.2" y1="340.0" x2="307.2" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="322.0" y1="340.0" x2="316.0" y2="348.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="140.0" y1="40.0" x2="140.0" y2="97.0" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="140.0,97.0 135.7,86.9 144.3,86.9" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+<text x="148.0" y="56.0" font-family="sans-serif" font-size="17" text-anchor="start" font-style="italic" fill="#000">P</text>
+<line x1="306.0" y1="100.0" x2="386.0" y2="100.0" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="386.0,100.0 375.9,104.3 375.9,95.7" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+<text x="340.0" y="88.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-style="italic" fill="#000">αP</text>
+<text x="128.0" y="106.0" font-family="sans-serif" font-size="17" text-anchor="end" font-weight="bold" fill="#000">A</text>
+<text x="290.0" y="88.0" font-family="sans-serif" font-size="17" text-anchor="end" font-weight="bold" fill="#000">C</text>
+<text x="270.0" y="346.0" font-family="sans-serif" font-size="17" text-anchor="end" font-weight="bold" fill="#000">D</text>
+<line x1="140.0" y1="140.0" x2="300.0" y2="140.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="140.0" y1="134.0" x2="140.0" y2="146.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="300.0" y1="134.0" x2="300.0" y2="146.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="220.0" y="134.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">2l</text>
+<line x1="360.0" y1="100.0" x2="360.0" y2="340.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="354.0" y1="100.0" x2="366.0" y2="100.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="354.0" y1="340.0" x2="366.0" y2="340.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="368.0" y="225.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">3l</text>
+</svg>

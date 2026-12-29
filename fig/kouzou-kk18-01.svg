@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="380" viewBox="0 0 560 380">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="90.0,50.0 166.0,50.0 166.0,278.0 90.0,278.0" fill="#ddd" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="80.0" y1="164.0" x2="176.0" y2="164.0" stroke="#000" stroke-width="1" stroke-linecap="round"/>
+<text x="180.0" y="169.0" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000">図心</text>
+<line x1="90.0" y1="306.0" x2="166.0" y2="306.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="90.0" y1="300.0" x2="90.0" y2="312.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="166.0" y1="300.0" x2="166.0" y2="312.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="128.0" y="300.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">2a</text>
+<line x1="66.0" y1="50.0" x2="66.0" y2="278.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="60.0" y1="50.0" x2="72.0" y2="50.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="60.0" y1="278.0" x2="72.0" y2="278.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="58.0" y="169.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">6a</text>
+<text x="128.0" y="346.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">断面</text>
+<line x1="330.0" y1="50.0" x2="330.0" y2="278.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<polygon points="330.0,50.0 260.0,50.0 260.0,202.0 330.0,202.0" fill="#eee" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="330.0,202.0 400.0,202.0 400.0,278.0 330.0,278.0" fill="#eee" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="295.0" y="42.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">σy（圧縮）</text>
+<text x="365.0" y="298.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">σy（引張）</text>
+<line x1="430.0" y1="50.0" x2="430.0" y2="202.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="424.0" y1="50.0" x2="436.0" y2="50.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="424.0" y1="202.0" x2="436.0" y2="202.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="438.0" y="131.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">4a</text>
+<line x1="430.0" y1="202.0" x2="430.0" y2="278.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="424.0" y1="202.0" x2="436.0" y2="202.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="424.0" y1="278.0" x2="436.0" y2="278.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="438.0" y="245.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2a</text>
+<text x="330.0" y="346.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">垂直応力度の分布</text>
+</svg>

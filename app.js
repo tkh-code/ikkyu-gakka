@@ -40,15 +40,15 @@
   // 出典：オリジナル（src なし）／過去問の論点（kakomon）／模試の論点（moshi）
   const SRC = { all: 'すべて', orig: 'オリジナル', kakomon: '過去問の論点', moshi: '模試の論点' };
   const srcOk = (v, st) => st.src === 'all' || (st.src === 'orig' ? !v : v === st.src);
-  const TREND = D.trend || {};                    // {科目: {章: [R4..R8 の出題数]}}（ronten.json の集計）
+  const TREND = D.trend || {};                    // {科目: {章: [kkYears の年ごとの出題数]}}（ronten.json の集計）
   const KKY = D.kkYears || [2022, 2023, 2024, 2025, 2026];
-  const reiwa = y => 'R' + (y - 2018);
-  // 頻出：5 年すべてで出題があり、5 年の合計が科目内で上位 3 割（同数は含める）の章
+  const reiwa = y => y <= 2018 ? 'H' + (y - 1988) : y === 2019 ? 'R1' : 'R' + (y - 2018);
+  // 頻出：直近 5 年すべてで出題があり、全年の合計が科目内で上位 3 割（同数は含める）の章
   const HOT = {};
   Object.entries(TREND).forEach(([s, T]) => {
     const tot = Object.values(T).map(v => v.reduce((a, b) => a + b, 0)).sort((a, b) => b - a);
     const th = tot[Math.max(0, Math.ceil(tot.length * 0.3) - 1)] || Infinity;
-    HOT[s] = new Set(Object.keys(T).filter(t => T[t].every(n => n > 0) && T[t].reduce((a, b) => a + b, 0) >= th));
+    HOT[s] = new Set(Object.keys(T).filter(t => T[t].slice(-5).every(n => n > 0) && T[t].reduce((a, b) => a + b, 0) >= th));
   });
   const hot = (s, t) => !!(HOT[s] && HOT[s].has(t));
   const KEY = 'k1q.v1';
@@ -225,7 +225,7 @@
     const kk = nOQ;
     h += `<h2>ほかの学び方</h2><div class="minis">
       <button class="mini" data-go="#/oqhome"><b>一問一答</b><span>${kk}問</span></button>
-      <button class="mini" data-go="#/trend"><b>過去問の傾向</b><span>R4〜R8</span></button>
+      <button class="mini" data-go="#/trend"><b>過去問の傾向</b><span>${reiwa(KKY[0])}〜${reiwa(KKY[KKY.length - 1])}</span></button>
       <button class="mini" data-go="#/year"><b>年度別に解く</b><span>${KKY.length}年分</span></button>
       <button class="mini" data-go="#/mock"><b>模試</b><span>本番の時間で</span></button>
       ${nJR() ? `<button class="mini" data-go="#/jr"><b>実例集</b><span>${nJR()}件</span></button>` : ''}
@@ -317,7 +317,7 @@
     const all = stat(qs), ao = stat(oqs);
     let h = `<p class="crumb"><a href="#/">ホーム</a></p><h1>${esc(SUBJ[subj])}</h1>`;
     h += `<div class="sum"><div><b>${all.tried}</b><small>/${qs.length}</small><span>4択 解いた</span></div><div><b>${all.n ? all.rate + '%' : '—'}</b><span>正答率</span></div><div><b>${ao.tried}</b><small>/${oqs.length}</small><span>一問一答</span></div></div>`;
-    h += `<div class="btns"><a class="btn pri" href="#/setup/${subj}">全章から4択</a><a class="btn" href="#/oqset/${subj}">全章から一問一答</a></div><p class="small"><a href="#/trend/${subj}">${esc(SUBJ[subj])}の過去問の傾向（R4〜R8）を見る</a></p>`;
+    h += `<div class="btns"><a class="btn pri" href="#/setup/${subj}">全章から4択</a><a class="btn" href="#/oqset/${subj}">全章から一問一答</a></div><p class="small"><a href="#/trend/${subj}">${esc(SUBJ[subj])}の過去問の傾向（${reiwa(KKY[0])}〜${reiwa(KKY[KKY.length - 1])}）を見る</a></p>`;
     h += `<h2>章ごとに学ぶ</h2><div class="chs">`;
     tags.forEach((t, i) => {
       const q4 = qs.filter(q => q.topic === t), o = oqs.filter(x => x.topic === t), s4 = stat(q4);
@@ -343,7 +343,7 @@
     const tot = KKY.map((y, i) => rows.reduce((a, t) => a + T[t][i], 0));
     let h = `<p class="crumb"><a href="#/">ホーム</a></p><h1>過去問の傾向</h1>`;
     h += `<div class="seg" id="ts">` + subs.map(s => `<button data-v="${s}" class="${s === subj ? 'on' : ''}">${esc(SUBJ[s])}</button>`).join('') + `</div>`;
-    h += `<p class="muted">本試験 ${reiwa(KKY[0])}〜${reiwa(KKY[KKY.length - 1])} の${esc(SUBJ[subj])}で、章ごとに出た問題の数。色が濃いほど多い。<span class="hot">頻出</span>＝5 年すべてで出題があり、5 年の合計が科目内で上位 3 割の章。</p>`;
+    h += `<p class="muted">本試験 ${reiwa(KKY[0])}〜${reiwa(KKY[KKY.length - 1])} の${esc(SUBJ[subj])}で、章ごとに出た問題の数。色が濃いほど多い。<span class="hot">頻出</span>＝直近 5 年すべてで出題があり、${KKY.length} 年の合計が科目内で上位 3 割の章。</p>`;
     h += `<div class="tw"><table class="trend"><thead><tr><th>章</th>${KKY.map(y => `<th>${reiwa(y)}</th>`).join('')}<th></th></tr></thead><tbody>`;
     rows.forEach(t => {
       h += `<tr data-t="${esc(t)}"><td class="tn">${esc(t)}${hot(subj, t) ? ' <span class="hot">頻出</span>' : ''}</td>` + T[t].map(n => {

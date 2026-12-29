@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="90.0,70.0 306.0,70.0 306.0,214.0 450.0,214.0 450.0,358.0 90.0,358.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="90.0" y1="142.0" x2="450.0" y2="142.0" stroke="#000" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="180.0" y1="70.0" x2="180.0" y2="358.0" stroke="#000" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="90.0" y1="286.0" x2="450.0" y2="286.0" stroke="#000" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="360.0" y1="70.0" x2="360.0" y2="358.0" stroke="#000" stroke-width="0.8" stroke-linecap="round"/>
+<polygon points="306.0,70.0 450.0,70.0 450.0,214.0 306.0,214.0" fill="none" stroke="#000" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="378.0" y="147.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">（欠けた部分）</text>
+<line x1="90.0" y1="398.0" x2="450.0" y2="398.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="90.0" y1="392.0" x2="90.0" y2="404.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="450.0" y1="392.0" x2="450.0" y2="404.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="270.0" y="392.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">10 m</text>
+<line x1="90.0" y1="54.0" x2="306.0" y2="54.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="90.0" y1="48.0" x2="90.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="306.0" y1="48.0" x2="306.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="198.0" y="48.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">6 m</text>
+<line x1="60.0" y1="70.0" x2="60.0" y2="358.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="54.0" y1="70.0" x2="66.0" y2="70.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="54.0" y1="358.0" x2="66.0" y2="358.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="52.0" y="219.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">8 m</text>
+<line x1="474.0" y1="214.0" x2="474.0" y2="358.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="468.0" y1="214.0" x2="480.0" y2="214.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="468.0" y1="358.0" x2="480.0" y2="358.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="482.0" y="291.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">4 m</text>
+<text x="270.0" y="28.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">北</text>
+<text x="270.0" y="442.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">細線は外形の各辺の 4 等分線（南北 2 m、東西 2.5 m ごと）</text>
+</svg>

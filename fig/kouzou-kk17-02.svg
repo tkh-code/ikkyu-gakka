@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="110.0,60.0 174.0,60.0 174.0,156.0 110.0,156.0" fill="#ddd" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="110.0" y1="182.0" x2="174.0" y2="182.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="110.0" y1="176.0" x2="110.0" y2="188.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="174.0" y1="176.0" x2="174.0" y2="188.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="142.0" y="176.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">b</text>
+<text x="142.0" y="228.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">梁A（一体）</text>
+<line x1="86.0" y1="60.0" x2="86.0" y2="156.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="80.0" y1="60.0" x2="92.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="80.0" y1="156.0" x2="92.0" y2="156.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="78.0" y="113.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">3a</text>
+<polygon points="330.0,60.0 394.0,60.0 394.0,92.0 330.0,92.0" fill="#ddd" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="330.0,92.0 394.0,92.0 394.0,124.0 330.0,124.0" fill="#ddd" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="330.0,124.0 394.0,124.0 394.0,156.0 330.0,156.0" fill="#ddd" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="330.0" y1="182.0" x2="394.0" y2="182.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="330.0" y1="176.0" x2="330.0" y2="188.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="394.0" y1="176.0" x2="394.0" y2="188.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="362.0" y="176.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">b</text>
+<text x="362.0" y="228.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">梁B（3 枚重ね）</text>
+<line x1="412.0" y1="60.0" x2="412.0" y2="92.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="60.0" x2="418.0" y2="60.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="92.0" x2="418.0" y2="92.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="420.0" y="81.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">a</text>
+<line x1="412.0" y1="92.0" x2="412.0" y2="124.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="92.0" x2="418.0" y2="92.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="124.0" x2="418.0" y2="124.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="420.0" y="113.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">a</text>
+<line x1="412.0" y1="124.0" x2="412.0" y2="156.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="124.0" x2="418.0" y2="124.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="406.0" y1="156.0" x2="418.0" y2="156.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="420.0" y="145.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">a</text>
+<text x="260.0" y="30.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">断面（どちらもスパン l の単純梁、中央に集中荷重）</text>
+</svg>

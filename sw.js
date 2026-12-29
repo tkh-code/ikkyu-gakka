@@ -1,5 +1,5 @@
 // 通信が 3 秒以内に届けば最新を使って控えも更新し、届かなければ控えを使う
-const C = 'k1q-9e9ff50b09';         // 版名：publish.bat（work\scripts\swver.py）がデータとコードの内容ハッシュから書く
+const C = 'k1q-233a7b434f';         // 版名：publish.bat（work\scripts\swver.py）がデータとコードの内容ハッシュから書く
 const IMG = 'k1q-img';       // 実例集の写真（開いたものだけ控える）
 const WAIT = 3000;
 // 控えを作るときは HTTP の控えを確かめてから使う（no-cache：変わっていなければ 304 で中身を送らない）
