@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="380" viewBox="0 0 560 380">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="70.0,80.0 214.0,80.0 214.0,116.0 70.0,116.0" fill="#ddd" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="124.0,116.0 160.0,116.0 160.0,260.0 124.0,260.0" fill="#ddd" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="70.0,260.0 214.0,260.0 214.0,296.0 70.0,296.0" fill="#ddd" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<line x1="50.0" y1="188.0" x2="234.0" y2="188.0" stroke="#000" stroke-width="1" stroke-linecap="round"/>
+<text x="238.0" y="193.0" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000">図心</text>
+<line x1="70.0" y1="66.0" x2="214.0" y2="66.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="70.0" y1="60.0" x2="70.0" y2="72.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="214.0" y1="60.0" x2="214.0" y2="72.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="142.0" y="60.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">4d</text>
+<line x1="124.0" y1="322.0" x2="160.0" y2="322.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="124.0" y1="316.0" x2="124.0" y2="328.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="160.0" y1="316.0" x2="160.0" y2="328.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="142.0" y="316.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">d</text>
+<line x1="40.0" y1="80.0" x2="40.0" y2="116.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="80.0" x2="46.0" y2="80.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="116.0" x2="46.0" y2="116.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="32.0" y="103.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">d</text>
+<line x1="40.0" y1="116.0" x2="40.0" y2="260.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="116.0" x2="46.0" y2="116.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="260.0" x2="46.0" y2="260.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="32.0" y="193.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">4d</text>
+<line x1="40.0" y1="260.0" x2="40.0" y2="296.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="260.0" x2="46.0" y2="260.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="34.0" y1="296.0" x2="46.0" y2="296.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="32.0" y="283.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">d</text>
+<text x="142.0" y="30.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">柱脚の断面</text>
+<line x1="380.0" y1="70.0" x2="380.0" y2="306.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<polygon points="320.0,80.0 380.0,80.0 380.0,224.0 320.0,224.0" fill="#eee" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="380.0,224.0 440.0,224.0 440.0,296.0 380.0,296.0" fill="#eee" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<text x="350.0" y="152.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">圧縮</text>
+<text x="410.0" y="265.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">引張</text>
+<line x1="320.0" y1="66.0" x2="380.0" y2="66.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="320.0" y1="60.0" x2="320.0" y2="72.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="380.0" y1="60.0" x2="380.0" y2="72.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="350.0" y="60.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">σy</text>
+<line x1="380.0" y1="322.0" x2="440.0" y2="322.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="380.0" y1="316.0" x2="380.0" y2="328.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="440.0" y1="316.0" x2="440.0" y2="328.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="410.0" y="316.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">σy</text>
+<line x1="470.0" y1="80.0" x2="470.0" y2="224.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="464.0" y1="80.0" x2="476.0" y2="80.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="464.0" y1="224.0" x2="476.0" y2="224.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="478.0" y="157.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">4d</text>
+<line x1="470.0" y1="224.0" x2="470.0" y2="296.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="464.0" y1="224.0" x2="476.0" y2="224.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="464.0" y1="296.0" x2="476.0" y2="296.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="478.0" y="265.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">2d</text>
+<text x="380.0" y="30.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">垂直応力度</text>
+</svg>
