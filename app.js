@@ -70,11 +70,14 @@
   const GOALS = [10, 20, 30];
 
   // ---------- 保存 ----------
-  const blank = () => ({ v: 1, hist: {}, bm: {}, session: null, oqs: null, font: '中', lastExport: 0, cardsKnown: {}, agg: {}, goal: 20 });
+  // hist の各回は [時刻, 正誤, 版, 自信]。自信は 1＝あり・0＝あやふや・無し＝選ばなかった（古い記録はすべて無し）
+  // notes：問題 id → 自分のメモ（200 字まで）、numKnown：数値カード id → 1（覚えた）。revMax・ttsRate は設定
+  const blank = () => ({ v: 1, hist: {}, bm: {}, session: null, oqs: null, font: '中', lastExport: 0, cardsKnown: {}, agg: {}, goal: 20, notes: {}, numKnown: {}, revMax: 30, ttsRate: 1 });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { S = blank(); }
-  if (!S.agg || typeof S.agg !== 'object') S.agg = {};
+  ['agg', 'notes', 'numKnown'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+  const NOTE_MAX = 200;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { alert('記録を保存できませんでした（容量不足など）'); return false; } };
   // 古い回答を回数・正解数にまとめる（S.agg[id][版] = [回数, 正解数]）
   function compact(id) {
@@ -104,7 +107,28 @@
   const lastOk = q => { const a = attempts(q); return a.length ? a[a.length - 1][1] : null; };
   const isWrong = q => lastOk(q) === false;
   const isNew = q => tally(q).n === 0;
-  const record = (q, ok) => { (S.hist[q.id] = S.hist[q.id] || []).push([Date.now(), ok, q.ver]); compact(q.id); };
+  // 答えた時点では自信は「選ばなかった」（3 つの値）。自信のボタンで同じ回（時刻が一致）に 4 つ目を足す
+  const record = (q, ok) => { const t = Date.now(); (S.hist[q.id] = S.hist[q.id] || []).push([t, ok, q.ver]); compact(q.id); return t; };
+
+  // ---------- 忘れる前の復習（間隔反復） ----------
+  // 正解が続くほど間を空ける：1→3→7→14→30→60 日。60 日でも正解なら「覚えた」として出さない。
+  // 間違い・「あやふや」の正解は翌日。同じ日に何度正解しても 1 回と数える。日は端末の暦日。版が変われば attempts が空になり数え直す
+  const IV = [1, 3, 7, 14, 30, 60];
+  const dayNo = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  function dueDay(q) {   // 次に出す日（dayNo）。未解答は null、覚えたものは Infinity
+    const a = attempts(q); if (!a.length) return null;
+    let s = 0, sd = null;
+    a.forEach(x => { const d = dayNo(x[0]); if (!x[1] || x[3] === 0) { s = 0; sd = null; } else if (sd !== d) { s++; sd = d; } });
+    if (s > IV.length) return Infinity;
+    return dayNo(a[a.length - 1][0]) + (s ? IV[s - 1] : 1);
+  }
+  // 復習の対象：科目の4択と一問一答（実例集は入れない）。期限の古い順
+  function dueList() {
+    const today = dayNo(Date.now()), L = [];
+    QS.filter(isMain).concat(OQ.filter(x => !x.jr)).forEach(q => { const d = dueDay(q); if (d !== null && d <= today) L.push({ q, d }); });
+    return L.sort((a, b) => a.d - b.d || (a.q.id < b.q.id ? -1 : 1));
+  }
+  const revMax = () => S.revMax || 30;
 
   function stat(list) {
     let tried = 0, ok = 0, n = 0, c = 0;
@@ -159,17 +183,20 @@
     return (n ? w.slice(0, n) : w).map(q => q.id);
     function score(q) { return isWrong(q) ? 1 : isNew(q) ? 0.6 : 0; }
   }
-  // 今日の10問：間違い 5・未解答 5（足りない方は他方で埋め、それでも足りなければ残りから）
+  // 今日の10問：復習の期限が来た4択 4・間違い 3・未解答 3。重なったら同じ区分の次を取り、足りない分は
+  // 復習→間違い→未解答の順に他の区分で埋め、それでも足りなければ残りから
   function todayIds() {
-    const all = QS.filter(isMain);
+    const all = QS.filter(isMain), today = dayNo(Date.now());
+    const R = all.map(q => ({ q, d: dueDay(q) })).filter(x => x.d !== null && x.d <= today).sort((a, b) => a.d - b.d).map(x => x.q);
     const W = shuffle(all.filter(isWrong)), N = shuffle(all.filter(isNew));
-    let a = W.slice(0, 5), b = N.slice(0, 5);
-    if (a.length < 5) b = N.slice(0, 10 - a.length);
-    if (b.length < 5) a = W.slice(0, 10 - b.length);
-    const ids = new Set([...a, ...b].map(q => q.id));
+    const ids = new Set();
+    const take = (L, n) => { let k = 0; for (const q of L) { if (k >= n || ids.size >= 10) break; if (!ids.has(q.id)) { ids.add(q.id); k++; } } };
+    take(R, 4); take(W, 3); take(N, 3);
+    [R, W, N].forEach(L => take(L, 10));
     shuffle(all).forEach(q => { if (ids.size < 10) ids.add(q.id); });
     return shuffle([...ids]);
   }
+  const startOq = (title, ids, subj) => { S.oqs = { title, subj: subj || 'all', ids, idx: 0, picks: {}, d0: daysInfo() }; save(); go('#/oq'); };
 
   function startMock(key) {
     const m = MOCKS.find(x => x.key === key);
@@ -214,10 +241,11 @@
       h += `<button class="go-btn" id="todayBtn" data-act="resume"><b>続きから</b><span>${esc(x.title)}　${k}/${n}問</span></button>
         <div class="tlinks"><button class="lnk" data-act="discard">途中をやめる</button></div>`;
     } else {
-      h += `<button class="go-btn" id="todayBtn" data-act="today"><b>今日の10問</b><span>間違えた問題 5・まだ解いていない問題 5</span></button>`;
+      h += `<button class="go-btn" id="todayBtn" data-act="today"><b>今日の10問</b><span>復習 4・間違い 3・まだ解いていない問題 3</span></button>`;
     }
+    const nDue = isReady ? dueList().length : null;
     h += `<div class="tline"><span><b>今週 ${di.week}日</b>${di.streak >= 2 ? `<small>（${di.streak}日つづけて）</small>` : ''}</span>
-      <span>今日 <b>${di.today}</b>/${goal}問</span><span>正答率 <b>${allSt.n ? allSt.rate + '%' : '—'}</b></span></div>
+      <span>今日 <b>${di.today}</b>/${goal}問</span>${nDue === null ? '' : `<a class="trev" href="#/review">復習 <b>${nDue}</b>問</a>`}<span>正答率 <b>${allSt.n ? allSt.rate + '%' : '—'}</b></span></div>
       ${meter(Math.min(100, pct(di.today, goal)))}
       <p class="tnote">${di.today >= goal ? `<span class="done">今日の目標 ${goal}問 を達成しました。</span>` : `目標は 1 日に解く数の合計（4択と一問一答、設定で 10・20・30）。今日の10問は 1 回分です。`}</p></section>`;
     h += `<h2>科目<span class="h2s">解いた数／問題数・正答率</span></h2>` + tilesHtml();
@@ -229,7 +257,9 @@
       <button class="mini" data-go="#/year"><b>年度別に解く</b><span>${KKY.length}年分</span></button>
       <button class="mini" data-go="#/mock"><b>模試</b><span>本番の時間で</span></button>
       ${nJR() ? `<button class="mini" data-go="#/jr"><b>実例集</b><span>${nJR()}件</span></button>` : ''}
-      <button class="mini" data-go="#/review"><b>復習</b><span>${nW === null ? '間違い・未解答' : `間違い ${nW}問`}</span></button></div>`;
+      <button class="mini" data-go="#/num"><b>数値カード</b><span>${D.numCount || 0}枚</span></button>
+      ${canSpeak() ? `<button class="mini" data-go="#/listen"><b>聞いて覚える</b><span>一問一答を読み上げ</span></button>` : ''}
+      <button class="mini" data-go="#/review"><b>復習</b><span>${nW === null ? '間違い・未解答' : `今日 ${nDue}問・間違い ${nW}問`}</span></button></div>`;
     if (needExport) h += `<div class="note">記録の控えを ${S.lastExport ? '14 日以上' : 'まだ'} 書き出していません。<a href="#/settings">設定</a>から書き出せます。</div>`;
     h += `<p class="small foot">4択 ${nQ} 問・一問一答 ${nOQ} 問${nJR() ? `・実例 ${nJR()} 件` : ''}。問題はすべてオリジナルの文です（過去問・模試は論点だけ使用）。法令は ${esc(D.lawDate || '')} 施行のものを基準にしています。</p>`;
     $app.innerHTML = h; bind();
@@ -264,12 +294,44 @@
     const all = QS.filter(isMain);
     const nW = all.filter(isWrong).length, nN = all.filter(isNew).length, nB = all.filter(q => S.bm[q.id]).length;
     const oW = OQ.filter(isWrong).length;
-    let h = `<h1>復習</h1><h2>4択</h2><div class="rows">
+    // 今日の復習：N は上限をかける前の数。一覧は上限まで出し、残りは「ほか M 問」
+    const due = dueList(), cap = revMax(), shown = due.slice(0, cap), rest = due.length - shown.length;
+    const d4 = shown.filter(x => !x.q.id.startsWith('oq:')), dO = shown.filter(x => x.q.id.startsWith('oq:'));
+    const today = dayNo(Date.now());
+    let h = `<h1>復習</h1><h2 id="revh">今日の復習 <span class="rvn">${due.length}</span>問</h2>`;
+    if (!due.length) h += `<p class="empty">今日、期限が来た問題はありません。解いた問題は 1・3・7・14・30・60 日の間をあけてここに出ます。</p>`;
+    else {
+      h += `<p class="small">正解が続くほど間をあけて出します（1→3→7→14→30→60 日）。間違えた問題と「あやふや」で正解した問題は翌日に出ます。</p>
+        <div class="btns">${d4.length ? `<button class="btn pri" id="rv4">4択の復習（${d4.length}問）</button>` : ''}${dO.length ? `<button class="btn${d4.length ? '' : ' pri'}" id="rvO">一問一答の復習（${dO.length}問）</button>` : ''}</div>
+        <div class="rows" id="duelist">` + shown.map(({ q, d }) => {
+          const o = q.id.startsWith('oq:');
+          return `<div class="row drow" data-id="${esc(q.id)}"><span class="num">${o ? '一問一答' : '4択'}</span><span class="name">${esc((o ? q.t : q.stem).slice(0, 40))}…<br><span class="small">${esc((o ? OQ_SUBJ[q.subject] : SUBJ[q.subject]) + '・' + q.topic)}</span></span><span class="num">${d < today ? `${today - d}日遅れ` : '今日'}</span></div>`;
+        }).join('') + `</div>` + (rest ? `<p class="small" id="revrest">ほか ${rest} 問（1 日の上限 ${cap} 問は<a href="#/settings">設定</a>で変えられます）</p>` : '');
+    }
+    const nNote = Object.keys(S.notes).filter(id => id.startsWith('oq:') ? OQMAP[id] : QMAP[id]).length;
+    h += `<h2>4択</h2><div class="rows">
       <button class="row" data-go="#/setup/all/wrong"><span class="name">間違えた問題</span><span class="num">${nW}問</span></button>
       <button class="row" data-go="#/setup/all/new"><span class="name">まだ解いていない問題</span><span class="num">${nN}問</span></button>
       <button class="row" data-go="#/setup/all/bm"><span class="name">ブックマーク</span><span class="num">${nB}問</span></button></div>
-      <h2>一問一答</h2><div class="rows"><button class="row" data-go="#/oqset/all/wrong"><span class="name">間違えた問題</span><span class="num">${oW}問</span></button></div>`;
+      <h2>一問一答</h2><div class="rows"><button class="row" data-go="#/oqset/all/wrong"><span class="name">間違えた問題</span><span class="num">${oW}問</span></button></div>
+      <h2>メモ</h2><div class="rows"><button class="row" data-go="#/notes"><span class="name">メモを付けた問題</span><span class="num">${nNote}問</span></button></div>`;
     $app.innerHTML = h; bind();
+    const r4 = $app.querySelector('#rv4'); if (r4) r4.onclick = () => startSession({ title: '今日の復習（4択）', qids: d4.map(x => x.q.id) });
+    const rO = $app.querySelector('#rvO'); if (rO) rO.onclick = () => startOq('今日の復習（一問一答）', dO.map(x => x.q.id));
+  }
+  // メモを付けた問題（メモは esc して出す）
+  function viewNotes() {
+    const L = Object.entries(S.notes).map(([id, t]) => ({ id, t, o: id.startsWith('oq:'), q: id.startsWith('oq:') ? OQMAP[id] : QMAP[id] })).filter(x => x.q);
+    const q4 = L.filter(x => !x.o), qO = L.filter(x => x.o);
+    let h = `<p class="crumb"><a href="#/review">復習</a></p><h1>メモを付けた問題</h1>`;
+    if (!L.length) h += `<p class="empty">まだメモはありません。問題を解いたあと、解説の下の「自分のメモ」に書けます。</p>`;
+    else {
+      h += `<div class="btns">${q4.length ? `<button class="btn pri" id="n4">4択を解く（${q4.length}問）</button>` : ''}${qO.length ? `<button class="btn" id="nO">一問一答を解く（${qO.length}問）</button>` : ''}</div><div class="rows" id="notelist">`;
+      h += L.map(x => `<div class="row nrow"><span class="name"><span class="small">${x.o ? '一問一答' : '4択'}・${esc((x.o ? OQ_SUBJ[x.q.subject] : SUBJ[x.q.subject]) || '')}・${esc(x.q.topic)}</span><br>${esc((x.o ? x.q.t : x.q.stem).slice(0, 60))}…<span class="ntx">${esc(x.t)}</span></span></div>`).join('') + `</div>`;
+    }
+    $app.innerHTML = h;
+    const a = $app.querySelector('#n4'); if (a) a.onclick = () => startSession({ title: 'メモを付けた問題（4択）', qids: shuffle(q4.map(x => x.id)) });
+    const b = $app.querySelector('#nO'); if (b) b.onclick = () => startOq('メモを付けた問題（一問一答）', shuffle(qO.map(x => x.id)));
   }
 
   // ---------- 画面：出題設定 ----------
@@ -415,7 +477,7 @@
     if (shown) {
       const ok = q.choices[pick] && q.choices[pick].ans;
       h += `<div class="verdict ${ok ? 'ok' : 'ng'}"><span class="mk">${ok ? '○' : '×'}</span><span class="vt">${ok ? '正解' : '不正解'}</span><span class="va">（正答 ${ord.findIndex(ci => q.choices[ci].ans) + 1}）</span></div>`;
-      h += kaisetsuHtml(q, ord, true);
+      h += confHtml(q.id) + kaisetsuHtml(q, ord, true) + noteHtml(q.id);
     }
     h += `<div class="qnav">
       <button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>前へ</button>
@@ -432,15 +494,16 @@
     $app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
       const ci = +b.dataset.ci;
       ses.picks[q.id] = ci;
-      if (!ses.mock) { ses.revealed[q.id] = true; record(q, !!q.choices[ci].ans); }
+      if (!ses.mock) { ses.revealed[q.id] = true; justAns = { id: q.id, t: record(q, !!q.choices[ci].ans) }; }
       save(); render.keepScroll = true; render();
       if (!ses.mock) { const v = $app.querySelector('.verdict'); if (v) { const r = v.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 90) window.scrollBy(0, r.top - Math.min(innerHeight * 0.35, 220)); } }
     });
+    bindConf(q.id); bindNote(q.id);
     $app.querySelector('#bm').onclick = () => { if (S.bm[q.id]) delete S.bm[q.id]; else S.bm[q.id] = 1; save(); render.keepScroll = true; render(); };
-    $app.querySelector('#prev').onclick = () => { ses.idx--; save(); render(); };
-    const nx = $app.querySelector('#next'); if (nx) nx.onclick = () => { ses.idx++; save(); render(); };
+    $app.querySelector('#prev').onclick = () => { ses.idx--; justAns = null; save(); render(); };
+    const nx = $app.querySelector('#next'); if (nx) nx.onclick = () => { ses.idx++; justAns = null; save(); render(); };
     const ls = $app.querySelector('#list'); if (ls) ls.onclick = () => { ses.showList = !ses.showList; save(); render.keepScroll = true; render(); };
-    $app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { ses.idx = +b.dataset.jump; save(); render(); });
+    $app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { ses.idx = +b.dataset.jump; justAns = null; save(); render(); });
     const fi = $app.querySelector('#finish'); if (fi) fi.onclick = () => finish();
 
     if (ses.mock) {
@@ -501,6 +564,31 @@
   function basisHtml(q) {
     const b = (q.basis || []).map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>` : esc(x.label)).join('　');
     return `<div class="basis">根拠：${b || '—'}${q.note ? `<div style="margin-top:6px">${esc(q.note)}</div>` : ''}</div>`;
+  }
+  // ---------- 自信のボタン・自分のメモ ----------
+  // 自信は今の画面で答えた回（justAns）だけ書き換える。画面を離れたら（次へ・前へ・画面移動）書き換えない。模試では出さない
+  let justAns = null;
+  const histAt = (id, t) => (S.hist[id] || []).find(x => x[0] === t);
+  function confHtml(id) {
+    const x = justAns && justAns.id === id && histAt(id, justAns.t); if (!x) return '';
+    return `<div class="conf"><span class="cl">自信は</span><button class="cbtn ${x[3] === 1 ? 'on' : ''}" data-cf="1">自信あり</button><button class="cbtn ${x[3] === 0 ? 'on' : ''}" data-cf="0">あやふや</button>${x[1] && x[3] === 0 ? '<span class="small">明日の復習に出します</span>' : ''}</div>`;
+  }
+  function bindConf(id) {
+    $app.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => {
+      const x = justAns && justAns.id === id && histAt(id, justAns.t); if (!x) return;
+      const v = +b.dataset.cf;
+      if (x[3] === v) x.length = 3; else x[3] = v;   // もう一度押すと「選ばなかった」に戻す
+      save(); render.keepScroll = true; render();
+    });
+  }
+  const noteHtml = id => `<div class="mynote"><label for="note">自分のメモ</label><textarea id="note" rows="2" maxlength="${NOTE_MAX}" placeholder="覚え方・間違えた理由など（${NOTE_MAX}字まで）">${esc(S.notes[id] || '')}</textarea><span class="small nn">${(S.notes[id] || '').length}/${NOTE_MAX}</span></div>`;
+  function bindNote(id) {
+    const ta = $app.querySelector('#note'); if (!ta) return;
+    let tm = null;
+    const put = () => { const v = ta.value.slice(0, NOTE_MAX); if (v.trim()) S.notes[id] = v; else delete S.notes[id]; const n = $app.querySelector('.mynote .nn'); if (n) n.textContent = `${v.length}/${NOTE_MAX}`; };
+    const flush = () => { clearTimeout(tm); tm = null; put(); save(); };
+    ta.oninput = () => { put(); clearTimeout(tm); tm = setTimeout(flush, 400); };
+    ta.onchange = ta.onblur = flush;
   }
   // 「詳しく」を開いたら次の問題でも開いたままにする
   document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.kai details.more')) viewQuiz.openMore = e.target.open; }, true);
@@ -565,8 +653,8 @@
       const id = ses.qids[k], q = QMAP[id], p = ses.picks[id], ord = ses.order[id];
       let d = `<h2>${k + 1}. ${esc(SUBJ[q.subject])}・${esc(q.topic)}</h2><p class="stem">${nl(q.stem)}</p>`;
       if (q.fig) d += `<div class="fig"><img src="fig/${esc(q.fig)}" alt="図"></div>`;
-      d += `<ol class="choices">` + ord.map((ci, j) => { const c = q.choices[ci]; return `<li><div class="choice ${c.ans ? 'ok' : p === ci ? 'ng' : 'dim'}"><span class="no">${j + 1}</span><span class="ct">${esc(c.t)}</span></div></li>`; }).join('') + `</ol>` + kaisetsuHtml(q, ord, false);
-      const el = $app.querySelector('#detail'); el.innerHTML = d; el.scrollIntoView();
+      d += `<ol class="choices">` + ord.map((ci, j) => { const c = q.choices[ci]; return `<li><div class="choice ${c.ans ? 'ok' : p === ci ? 'ng' : 'dim'}"><span class="no">${j + 1}</span><span class="ct">${esc(c.t)}</span></div></li>`; }).join('') + `</ol>` + kaisetsuHtml(q, ord, false) + noteHtml(id);
+      const el = $app.querySelector('#detail'); el.innerHTML = d; bindNote(id); el.scrollIntoView();
     }
   }
 
@@ -578,7 +666,8 @@
     Object.keys(SUBJ).forEach(s => { const st = subjStats(s); h += `<tr><td>${esc(SUBJ[s])}</td><td>${st.tried}/${st.total}</td><td>${st.lastOk}</td><td>${st.n ? st.rate + '%' : '—'}</td></tr>`; });
     h += `</table><h2>一問一答</h2><table><tr><th>科目</th><th>解いた</th><th>正答率</th></tr>`;
     Object.keys(OQ_SUBJ).forEach(s => { const L = OQ.filter(x => x.subject === s); if (!L.length) return; const st = stat(L); h += `<tr><td>${esc(OQ_SUBJ[s])}</td><td>${st.tried}/${L.length}</td><td>${st.n ? st.rate + '%' : '—'}</td></tr>`; });
-    h += `</table><h2>苦手な分野（正答率の低い順、3回以上解いたもの）</h2>`;
+    h += `</table>` + weakMapHtml();
+    h += `<h2>苦手な分野（正答率の低い順、3回以上解いたもの）</h2>`;
     const tp = {};
     const add = (k, q) => { const t = tally(q); if (!t.n) return; tp[k] = tp[k] || { n: 0, c: 0 }; tp[k].n += t.n; tp[k].c += t.c; };
     QS.forEach(q => add((q.auto ? '作品カード' : q.jr ? '計画の実例' : SUBJ[q.subject]) + '・' + q.topic, q));
@@ -589,6 +678,27 @@
     const dl = Object.entries(di.map).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 14);
     h += `<h2>日ごとの回答数（直近14日）</h2>` + (dl.length ? `<table>` + dl.map(([d, n]) => `<tr><td>${new Date(d + 'T12:00:00').toLocaleDateString('ja-JP')}</td><td>${n}問</td></tr>`).join('') + `</table>` : `<p class="empty">まだ記録がありません。</p>`);
     $app.innerHTML = h;
+    $app.querySelectorAll('#wms button').forEach(b => b.onclick = () => { viewStats.ws = b.dataset.v; const y = window.scrollY; viewStats(); window.scrollTo(0, y); });
+  }
+  // 苦手マップ：章ごとの正答率（今の版の回答＋まとめた古い分＝tally と同じ数え方）。色が濃いほど正答率が低い。押すとその章の間違えた問題
+  function weakMapHtml() {
+    // 最初は回答のいちばん多い科目を出す
+    const subj = SUBJ[viewStats.ws] ? viewStats.ws : Object.keys(SUBJ).map(s => [s, subjStats(s).n]).sort((a, b) => b[1] - a[1])[0][0];
+    const q4 = subjQs(subj), qo = OQ.filter(x => x.subject === subj);
+    const tags = chOrder(subj, [...new Set(q4.map(q => q.topic).concat(qo.map(x => x.topic)))]);
+    const sum = L => L.reduce((a, q) => { const t = tally(q); a.n += t.n; a.c += t.c; if (isWrong(q)) a.w++; return a; }, { n: 0, c: 0, w: 0 });
+    const cell = (v, k, href) => {
+      if (!v.n) return `<td class="hc wm" data-k="${k}"></td>`;
+      const r = pct(v.c, v.n), a = 0.1 + 0.8 * (100 - r) / 100;
+      return `<td class="hc wm" data-k="${k}" data-n="${v.n}" data-c="${v.c}" style="background:rgba(29,78,216,${a.toFixed(2)});${a > 0.5 ? 'color:#fff' : ''}">${v.w ? `<a href="${href}" style="color:inherit">${r}%</a>` : `${r}%`}</td>`;
+    };
+    let h = `<h2>苦手マップ（章ごとの正答率）</h2><div class="seg" id="wms">` + Object.keys(SUBJ).map(s => `<button data-v="${s}" class="${s === subj ? 'on' : ''}">${esc(SUBJ[s])}</button>`).join('') + `</div>`;
+    h += `<p class="small">色が濃いほど正答率が低い章です。数字を押すと、その章の間違えた問題を解けます。</p><div class="tw"><table class="trend wmap"><thead><tr><th>章</th><th>4択</th><th>一問一答</th><th>回答</th></tr></thead><tbody>`;
+    tags.forEach(t => {
+      const a = sum(q4.filter(q => q.topic === t)), b = sum(qo.filter(x => x.topic === t)), e = encodeURIComponent(t);
+      h += `<tr data-t="${esc(t)}"><td class="tn">${esc(t)}</td>${cell(a, '4', `#/setup/${subj}/t/${e}/wrong`)}${cell(b, 'o', `#/oqset/${subj}/t/${e}/wrong`)}<td class="wn">${a.n + b.n || ''}</td></tr>`;
+    });
+    return h + `</tbody></table></div>`;
   }
 
   // ---------- 画面：一問一答 ----------
@@ -636,17 +746,19 @@
     h += `<div class="tf"><button class="tfb ${done ? (x.ans ? 'ok' : pick === true ? 'ng' : 'dim') : ''}" data-v="1" ${done ? 'disabled' : ''}><span class="no">○</span>正しい</button><button class="tfb ${done ? (!x.ans ? 'ok' : pick === false ? 'ng' : 'dim') : ''}" data-v="0" ${done ? 'disabled' : ''}><span class="no">×</span>誤り</button></div>`;
     if (done) {
       const ok = pick === x.ans;
-      h += `<div class="verdict ${ok ? 'ok' : 'ng'}"><span class="mk">${ok ? '○' : '×'}</span><span class="vt">${ok ? '正解' : '不正解'}</span><span class="va">（答え ${x.ans ? '○' : '×'}）</span></div><section class="kai"><div class="pt"><b>要点</b>${nl(x.exp)}</div></section>`;
+      h += `<div class="verdict ${ok ? 'ok' : 'ng'}"><span class="mk">${ok ? '○' : '×'}</span><span class="vt">${ok ? '正解' : '不正解'}</span><span class="va">（答え ${x.ans ? '○' : '×'}）</span></div>` + confHtml(x.id) + `<section class="kai"><div class="pt"><b>要点</b>${nl(x.exp)}</div></section>`;
       if (x.src && QMAP[x.src] && QMAP[x.src].kaisetsu) { const sq = QMAP[x.src]; h += `<details class="more"><summary>詳しく（元の4択問題と解説）</summary><p class="stem">${nl(sq.stem)}</p><ol class="choices">${sq.choices.map((c, ci) => `<li><div class="choice ${c.ans ? 'ok' : 'dim'}"><span class="no">${ci + 1}</span><span class="ct">${esc(c.t)}</span></div></li>`).join('')}</ol>${kaisetsuHtml(sq, [0, 1, 2, 3], false)}</details>`; }
       if (x.jr && JRMAP[x.jr]) h += `<details class="more" open><summary>${esc(JRMAP[x.jr].name)} の解説</summary>${jrHtml(JRMAP[x.jr], false)}</details>`;
+      h += noteHtml(x.id);
     }
     h += `<div class="qnav"><button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>前へ</button><button class="btn pri" id="next" ${done ? '' : 'disabled'}>${i < n - 1 ? '次へ' : '結果を見る'}</button></div>`;
     $app.innerHTML = h;
     if (!render.keepScroll) window.scrollTo(0, 0);
     render.keepScroll = false;
-    $app.querySelectorAll('.tfb').forEach(b => b.onclick = () => { const v = b.dataset.v === '1'; ses.picks[x.id] = v; record(x, v === x.ans); save(); render.keepScroll = true; render(); });
-    $app.querySelector('#prev').onclick = () => { ses.idx--; save(); render(); };
-    $app.querySelector('#next').onclick = () => { ses.idx++; save(); render(); };
+    $app.querySelectorAll('.tfb').forEach(b => b.onclick = () => { const v = b.dataset.v === '1'; ses.picks[x.id] = v; justAns = { id: x.id, t: record(x, v === x.ans) }; save(); render.keepScroll = true; render(); });
+    bindConf(x.id); bindNote(x.id);
+    $app.querySelector('#prev').onclick = () => { ses.idx--; justAns = null; save(); render(); };
+    $app.querySelector('#next').onclick = () => { ses.idx++; justAns = null; save(); render(); };
   }
   function viewOqEnd() {
     const ses = S.oqs;
@@ -731,9 +843,123 @@
     draw();
   }
 
+  // ---------- 画面：数値カード（data_num.js は開いたときに読む） ----------
+  let numP = null, numErr = false;
+  const loadNum = () => numP = numP || (D.num ? Promise.resolve() : new Promise(res => {
+    const el = document.createElement('script'); el.src = 'data_num.js'; el.async = true;
+    el.onload = () => res(); el.onerror = () => { numErr = true; numP = null; res(); };
+    document.head.appendChild(el);
+  }));
+  // 文の {…} が伏せた数値
+  const numText = (x, open) => x.split(/\{([^}]*)\}/).map((s, i) => i % 2 ? (open ? `<b class="nans">${esc(s)}</b>` : `<span class="nblank" style="min-width:${Math.max(2, s.length * 0.62).toFixed(1)}em"></span>`) : esc(s)).join('');
+  function viewNum() {
+    const C = D.num || [];
+    if (!C.length) { $app.innerHTML = `<p class="crumb"><a href="#/">ホーム</a></p><h1>数値カード</h1><p class="empty">${numErr ? 'カードのデータを読み込めませんでした。通信できる所で開き直してください。' : 'カードがありません。'}</p>`; return; }
+    const st = viewNum.st = viewNum.st || { s: Object.keys(SUBJ)[0], t: '', only: false, idx: 0, open: false, order: null };
+    const inS = C.filter(c => c.s === st.s);
+    const topics = chOrder(st.s, [...new Set(inS.map(c => c.t))]);
+    if (st.t && !topics.includes(st.t)) st.t = '';
+    let L = inS.filter(c => (!st.t || c.t === st.t) && (!st.only || !S.numKnown[c.id]));
+    if (st.order) { const m = Object.fromEntries(L.map(c => [c.id, c])); L = st.order.map(id => m[id]).filter(Boolean).concat(L.filter(c => !st.order.includes(c.id))); }
+    if (st.idx >= L.length) st.idx = 0;
+    const c = L[st.idx];
+    const all = inS.filter(x => !st.t || x.t === st.t), nk = all.filter(x => S.numKnown[x.id]).length;
+    let h = `<p class="crumb"><a href="#/">ホーム</a></p><h1>数値カード</h1><p class="muted">解説の中の数値を伏せた文です。カードを押すと答えが出ます。</p>`;
+    h += `<div class="seg" id="ns">` + Object.keys(SUBJ).map(s => `<button data-v="${s}" class="${s === st.s ? 'on' : ''}">${esc(SUBJ[s])} ${C.filter(x => x.s === s).length}</button>`).join('') + `</div>`;
+    h += `<select id="nt"><option value="">すべての章（${inS.length}枚）</option>` + topics.map(t => `<option value="${esc(t)}" ${st.t === t ? 'selected' : ''}>${esc(t)}（${inS.filter(x => x.t === t).length}枚）</option>`).join('') + `</select>`;
+    h += `<div class="btns"><button class="btn ${st.only ? 'pri' : ''}" id="nonly">まだのものだけ</button><button class="btn" id="nmix">混ぜる</button></div>`;
+    h += `<p class="small">覚えた <b id="nk">${nk}</b>/${all.length}枚${c ? `　<span id="npos">${st.idx + 1}/${L.length}</span>` : ''}</p>`;
+    if (!c) h += `<p class="empty">${st.only ? 'この範囲のカードはすべて覚えました。' : 'カードがありません。'}</p>`;
+    else {
+      h += `<div class="card ncard" id="ncard" data-id="${c.id}"><div class="small">${esc(SUBJ[c.s])}・${esc(c.t)}${S.numKnown[c.id] ? '　<span class="nok">覚えた</span>' : ''}</div><p class="nx">${numText(c.x, st.open)}</p>${st.open ? '' : '<p class="small nhint">押すと答え</p>'}</div>`;
+      h += `<div class="qnav static"><button class="btn" id="nprev">前へ</button><button class="btn" id="nnot">まだ</button><button class="btn pri" id="nknown">覚えた</button></div>`;
+    }
+    $app.innerHTML = h;
+    const redraw = () => { viewNum(); };
+    $app.querySelectorAll('#ns button').forEach(b => b.onclick = () => { st.s = b.dataset.v; st.t = ''; st.idx = 0; st.open = false; st.order = null; redraw(); });
+    $app.querySelector('#nt').onchange = e => { st.t = e.target.value; st.idx = 0; st.open = false; redraw(); };
+    $app.querySelector('#nonly').onclick = () => { st.only = !st.only; st.idx = 0; st.open = false; redraw(); };
+    $app.querySelector('#nmix').onclick = () => { st.order = shuffle(inS.map(x => x.id)); st.idx = 0; st.open = false; redraw(); };
+    if (!c) return;
+    $app.querySelector('#ncard').onclick = () => { st.open = !st.open; redraw(); };
+    $app.querySelector('#nprev').onclick = () => { st.idx = (st.idx - 1 + L.length) % L.length; st.open = false; redraw(); };
+    // 覚えた／まだ を付けて次へ（「まだのものだけ」のときは覚えたカードが抜けるので位置はそのまま）
+    const mark = k => { if (k) S.numKnown[c.id] = 1; else delete S.numKnown[c.id]; save(); if (!(st.only && k)) st.idx = (st.idx + 1) % L.length; st.open = false; redraw(); };
+    $app.querySelector('#nknown').onclick = () => mark(true);
+    $app.querySelector('#nnot').onclick = () => mark(false);
+  }
+
+  // ---------- 画面：聞いて覚える（一問一答の読み上げ、Web Speech API） ----------
+  // 「問題 → 少し間 → ○か× → 理由」の順に読み、次々に流す。対応していない端末ではボタンを出さない
+  const canSpeak = () => !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
+  const LT = { ids: [], idx: 0, on: false, tok: 0, phase: 0, title: '' };
+  const RATES = { 0.8: '0.8', 1: '1.0', 1.2: '1.2', 1.5: '1.5' };
+  const reason = e => String(e || '').replace(/^(正しい|誤り)。?/, '').replace(/^正しくは、?/, '').trim();
+  function speak(text) {
+    return new Promise(res => {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = S.ttsRate || 1;
+      const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => res();
+      speechSynthesis.speak(u);
+    });
+  }
+  const pause = ms => new Promise(r => setTimeout(r, ms / (S.ttsRate || 1)));
+  async function playFrom(i) {
+    const tok = ++LT.tok; LT.on = true;
+    try { speechSynthesis.cancel(); } catch (e) { }
+    for (LT.idx = Math.max(0, i); LT.idx < LT.ids.length; LT.idx++) {
+      const x = OQMAP[LT.ids[LT.idx]]; if (!x) continue;
+      LT.phase = 0; drawListen();
+      await speak((x.head ? x.head + '。' : '') + x.t); if (tok !== LT.tok) return;
+      await pause(1500); if (tok !== LT.tok) return;
+      LT.phase = 1; drawListen();
+      await speak(x.ans ? '正しい。' : '誤り。'); if (tok !== LT.tok) return;
+      const why = reason(x.exp); if (why) { await speak(why); if (tok !== LT.tok) return; }
+      await pause(800); if (tok !== LT.tok) return;
+    }
+    LT.on = false; LT.idx = LT.ids.length - 1; drawListen();
+  }
+  function stopListen() { LT.tok++; LT.on = false; try { speechSynthesis.cancel(); } catch (e) { } }
+  function drawListen() {
+    if ((location.hash || '').slice(2).split('/')[0] !== 'listen') return;
+    const box = $app.querySelector('#lnow'); if (!box) return;
+    const x = OQMAP[LT.ids[LT.idx]];
+    box.innerHTML = !x ? '' : `<p class="small">${LT.idx + 1}/${LT.ids.length}　${esc(OQ_SUBJ[x.subject])}・${esc(x.topic)}</p>${x.head ? `<div class="oqhead">${esc(x.head)}</div>` : ''}<p class="oqt">${esc(x.t)}</p>` +
+      (LT.phase ? `<div class="verdict ${x.ans ? 'ok' : 'ng'}"><span class="mk">${x.ans ? '○' : '×'}</span><span class="vt">${x.ans ? '正しい' : '誤り'}</span></div>${reason(x.exp) ? `<section class="kai"><div class="pt">${nl(reason(x.exp))}</div></section>` : ''}` : '');
+    const pb = $app.querySelector('#lplay'); if (pb) pb.textContent = LT.on ? '止める' : '再生';
+  }
+  function viewListen() {
+    if (!canSpeak()) { $app.innerHTML = `<p class="crumb"><a href="#/">ホーム</a></p><h1>聞いて覚える</h1><p class="empty">この端末のブラウザは読み上げに対応していません。</p>`; return; }
+    const st = viewListen.st = viewListen.st || { s: 'all', t: '', filt: 'all', count: 20 };
+    const base = st.s === 'all' ? OQ.slice() : OQ.filter(x => x.subject === st.s);
+    const topics = st.s === 'all' ? [] : chOrder(st.s, [...new Set(base.map(x => x.topic))]);
+    const pool = base.filter(x => (!st.t || x.topic === st.t) && (st.filt === 'all' || isWrong(x)));
+    let h = `<p class="crumb"><a href="#/">ホーム</a></p><h1>聞いて覚える</h1><p class="muted">一問一答を「問題 → 少し間 → ○か× → 理由」の順に読み上げます。通勤などで聞き流せます。</p>`;
+    if (LT.ids.length) h += `<div id="lnow"></div><div class="btns lctl"><button class="btn" id="lprev">前へ</button><button class="btn pri" id="lplay">${LT.on ? '止める' : '再生'}</button><button class="btn" id="lnext">次へ</button></div>`;
+    h += `<div class="lbl">読む速さ</div>` + segHtml('rate', RATES, S.ttsRate || 1);
+    h += `<h2>読む問題</h2><div class="lbl">科目</div>` + segHtml('s', Object.assign({ all: '全科目' }, OQ_SUBJ), st.s);
+    if (topics.length > 1) h += `<select id="lt"><option value="">すべての章</option>` + topics.map(t => `<option ${st.t === t ? 'selected' : ''}>${esc(t)}</option>`).join('') + `</select>`;
+    h += `<div class="lbl">対象</div>` + segHtml('filt', { all: 'すべて', wrong: '間違えた' }, st.filt) + `<div class="lbl">数</div>` + segHtml('count', { 20: '20', 50: '50', 0: '全部' }, st.count);
+    h += `<p class="muted cnt">該当 ${pool.length} 問</p><div class="btns"><button class="btn ${LT.ids.length ? '' : 'pri '}wide" id="lstart" ${pool.length ? '' : 'disabled'}>この条件で読み始める</button></div>`;
+    h += `<p class="small">声と速さは端末によって違います。iPhone などでは画面を消すと読み上げが止まるので、画面をつけたまま使ってください。</p>`;
+    $app.innerHTML = h;
+    drawListen();
+    $app.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const k = seg.dataset.k, v = b.dataset.v;
+      if (k === 'rate') { S.ttsRate = +v; save(); }
+      else { st[k] = k === 'count' ? +v : v; if (k === 's') st.t = ''; }
+      viewListen();
+    }));
+    const ts = $app.querySelector('#lt'); if (ts) ts.onchange = () => { st.t = ts.value; viewListen(); };
+    $app.querySelector('#lstart').onclick = () => { LT.ids = pickQuestions(pool, st.count); viewListen(); playFrom(0); };
+    const pb = $app.querySelector('#lplay'); if (pb) pb.onclick = () => { if (LT.on) { stopListen(); drawListen(); } else playFrom(LT.idx); };
+    const nx = $app.querySelector('#lnext'); if (nx) nx.onclick = () => { if (LT.idx < LT.ids.length - 1) { if (LT.on) playFrom(LT.idx + 1); else { LT.idx++; LT.phase = 0; drawListen(); } } };
+    const pv = $app.querySelector('#lprev'); if (pv) pv.onclick = () => { if (LT.idx > 0) { if (LT.on) playFrom(LT.idx - 1); else { LT.idx--; LT.phase = 0; drawListen(); } } };
+  }
+
   // ---------- 画面：設定（書き出し・読み込み） ----------
   function exportJSON(tag) {
-    const data = { app: APP_ID, v: 1, exportedAt: new Date().toISOString(), state: { hist: S.hist, bm: S.bm, cardsKnown: S.cardsKnown, agg: S.agg } };
+    const data = { app: APP_ID, v: 1, exportedAt: new Date().toISOString(), state: { hist: S.hist, bm: S.bm, cardsKnown: S.cardsKnown, agg: S.agg, notes: S.notes, numKnown: S.numKnown } };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a');
     const d = new Date(); const ymd = `${d.getFullYear() % 100}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -744,24 +970,30 @@
   }
   function validImport(o) {
     if (!o || o.app !== APP_ID || !o.state || typeof o.state.hist !== 'object' || !o.state.hist) return false;
-    if (o.state.agg !== undefined && (typeof o.state.agg !== 'object' || !o.state.agg)) return false;
-    return Object.values(o.state.hist).every(a => Array.isArray(a) && a.every(x => Array.isArray(x) && typeof x[0] === 'number' && typeof x[1] === 'boolean'));
+    const obj = v => v === undefined || (typeof v === 'object' && v && !Array.isArray(v));
+    if (!obj(o.state.agg) || !obj(o.state.notes) || !obj(o.state.numKnown)) return false;
+    if (Object.values(o.state.notes || {}).some(t => typeof t !== 'string')) return false;
+    // 4 つ目（自信）は 0・1 か無し
+    return Object.values(o.state.hist).every(a => Array.isArray(a) && a.every(x => Array.isArray(x) && typeof x[0] === 'number' && typeof x[1] === 'boolean' && (x[3] === undefined || x[3] === 0 || x[3] === 1)));
   }
+  const cutNotes = n => Object.fromEntries(Object.entries(n || {}).map(([k, t]) => [k, String(t).slice(0, NOTE_MAX)]).filter(([, t]) => t.trim()));
   function viewSettings() {
     const n = Object.values(S.hist).reduce((a, x) => a + x.length, 0) + Object.values(S.agg).reduce((a, g) => a + Object.values(g).reduce((b, v) => b + v[0], 0), 0);
     let h = `<h1>設定</h1><div class="lbl">文字の大きさ</div><div class="seg" id="font">` +
       Object.keys(FONTS).map(k => `<button class="${S.font === k ? 'on' : ''}" data-v="${k}">${k}</button>`).join('') + `</div>`;
     h += `<div class="lbl">1 日の目標（4択と一問一答の合計）</div><div class="seg" id="goal">` + GOALS.map(g => `<button class="${(S.goal || 20) === g ? 'on' : ''}" data-v="${g}">${g}問</button>`).join('') + `</div>`;
+    h += `<div class="lbl">1 日の復習の上限（復習の一覧に出す数）</div><div class="seg" id="revmax">` + [10, 30, 50, 100].map(g => `<button class="${revMax() === g ? 'on' : ''}" data-v="${g}">${g}問</button>`).join('') + `</div>`;
     h += `<h2>記録の控え</h2><p class="muted">記録はこの端末のブラウザに保存されます（回答 ${n} 件）。機種変更や PC・スマホ間の移し替え、ブラウザのデータ削除に備えて書き出してください。最後の書き出し：${S.lastExport ? new Date(S.lastExport).toLocaleString('ja-JP') : 'なし'}</p>
       <div class="btns"><button class="btn pri" id="exp">書き出す</button>
       <label class="btn">読み込む（合わせる）<input type="file" id="impM" accept=".json,application/json" hidden></label>
       <label class="btn">読み込む（置き換える）<input type="file" id="impR" accept=".json,application/json" hidden></label></div>
       <h2>記録の消去</h2><div class="btns"><button class="btn danger" id="clear">すべての記録を消す</button></div>
       <h2>このアプリについて</h2><p class="small">問題はすべてオリジナルの文です（過去の本試験・模試は論点だけを参考に作成）。法令の基準日 ${esc(D.lawDate || '')}。合否の目安は ${EXAM.passYear} の基準点による参考値です。誤りに気付いたら問題番号を控えておいてください。1 問の回答は直近 ${KEEP} 回分を残し、それより古い分は回数と正解数にまとめて保存します。</p>
-      <p class="small">ホーム画面に追加すると、オフラインでも使え、記録も消えにくくなります（iPhone：共有 → ホーム画面に追加）。</p>`;
+      <p class="small" id="a2hs">ホーム画面に追加すると、アプリのように開けてオフラインでも使え、記録も消えにくくなります（iPhone：Safari の共有 → ホーム画面に追加／Android：Chrome のメニュー（︙）→ アプリをインストール または ホーム画面に追加）。</p>`;
     $app.innerHTML = h;
     $app.querySelectorAll('#font button').forEach(b => b.onclick = () => { S.font = b.dataset.v; save(); applyFont(); viewSettings(); });
     $app.querySelectorAll('#goal button').forEach(b => b.onclick = () => { S.goal = +b.dataset.v; save(); viewSettings(); });
+    $app.querySelectorAll('#revmax button').forEach(b => b.onclick = () => { S.revMax = +b.dataset.v; save(); viewSettings(); });
     $app.querySelector('#exp').onclick = () => exportJSON('');
     const imp = (input, replace) => input.onchange = () => {
       const f = input.files[0]; if (!f) return;
@@ -773,14 +1005,19 @@
           if (!confirm('今の記録を消して、ファイルの記録に置き換えます。直前の記録は自動で書き出します。よいですか？')) return;
           exportJSON('_置換前');
           S.hist = o.state.hist; S.bm = o.state.bm || {}; S.cardsKnown = o.state.cardsKnown || {}; S.agg = o.state.agg || {};
+          S.notes = cutNotes(o.state.notes); S.numKnown = o.state.numKnown || {};
         } else {
           Object.entries(o.state.hist).forEach(([id, arr]) => {
-            const cur = S.hist[id] || []; const ts = new Set(cur.map(x => x[0]));
-            S.hist[id] = cur.concat(arr.filter(x => !ts.has(x[0]))).sort((a, b) => a[0] - b[0]);
+            const cur = S.hist[id] || []; const at = new Map(cur.map(x => [x[0], x]));
+            // 同じ回（時刻が一致）はそのまま。こちらに自信が無く、ファイルにあれば足す
+            arr.forEach(x => { const c = at.get(x[0]); if (c && c[3] === undefined && x[3] !== undefined) c[3] = x[3]; });
+            S.hist[id] = cur.concat(arr.filter(x => !at.has(x[0])).map(x => x.slice())).sort((a, b) => a[0] - b[0]);
           });
           // まとめた古い分は、同じ問題・版なら回数の多い方を使う（同じ記録を二度読んでも増えないように）
           Object.entries(o.state.agg || {}).forEach(([id, g]) => { const cur = S.agg[id] = S.agg[id] || {}; Object.entries(g).forEach(([v, x]) => { if (!cur[v] || cur[v][0] < x[0]) cur[v] = x.slice(); }); });
-          Object.assign(S.bm, o.state.bm || {}); Object.assign(S.cardsKnown, o.state.cardsKnown || {});
+          Object.assign(S.bm, o.state.bm || {}); Object.assign(S.cardsKnown, o.state.cardsKnown || {}); Object.assign(S.numKnown, o.state.numKnown || {});
+          // 同じ問題のメモが両方にあれば長い方を残す
+          Object.entries(cutNotes(o.state.notes)).forEach(([id, t]) => { if (!S.notes[id] || S.notes[id].length < t.length) S.notes[id] = t; });
         }
         compactAll(); save(); alert('読み込みました'); viewSettings();
       };
@@ -788,17 +1025,17 @@
     };
     imp($app.querySelector('#impM'), false); imp($app.querySelector('#impR'), true);
     $app.querySelector('#clear').onclick = () => {
-      if (!confirm('すべての記録（回答・ブックマーク・覚えたカード）を消します。直前の記録は自動で書き出します。よいですか？')) return;
+      if (!confirm('すべての記録（回答・ブックマーク・覚えたカード・メモ）を消します。直前の記録は自動で書き出します。よいですか？')) return;
       exportJSON('_消去前');
-      const f = S.font, g = S.goal; S = blank(); S.font = f; S.goal = g; save(); viewSettings();
+      const f = S.font, g = S.goal, rm = S.revMax, tr = S.ttsRate; S = blank(); S.font = f; S.goal = g; S.revMax = rm; S.ttsRate = tr; save(); viewSettings();
     };
   }
 
   // ---------- ルーター ----------
-  const TAB_OF = { '': 'home', subjects: 'subj', ch: 'subj', setup: 'subj', oqset: 'subj', oqhome: 'subj', trend: 'home', year: 'home', mock: 'home', review: 'review', stats: 'stats' };
+  const TAB_OF = { '': 'home', subjects: 'subj', ch: 'subj', setup: 'subj', oqset: 'subj', oqhome: 'subj', trend: 'home', year: 'home', mock: 'home', num: 'home', listen: 'home', review: 'review', notes: 'review', stats: 'stats' };
   // 実例集のデータが要る画面（実例集・実例の4択と一問一答・実例を含む途中の回・記録の一覧）
   function needJr(p) {
-    if (p[0] === 'jr' || p[0] === 'stats' || p[0] === 'subjects' || p[0] === 'oqhome' || p[0] === 'review') return true;
+    if (['jr', 'stats', 'subjects', 'oqhome', 'review', 'notes', 'listen'].includes(p[0])) return true;
     if ((p[0] === 'setup' || p[0] === 'oqset') && (p[1] === 'jr' || (p[0] === 'oqset' && p[1] === 'all'))) return true;
     if ((p[0] === 'quiz' || p[0] === 'result') && S.session && S.session.qids.some(id => id.startsWith('jr-'))) return true;
     if (p[0] === 'oq' && S.oqs && S.oqs.ids.some(id => id.startsWith('oq:jr-'))) return true;
@@ -807,6 +1044,7 @@
   function render() {
     clearInterval(timerId);
     const p = (location.hash || '#/').slice(2).split('/');
+    if (p[0] !== 'listen' && LT.on) stopListen();   // 読み上げの画面を離れたら止める
     const inQuiz = p[0] === 'quiz' || p[0] === 'oq';
     document.body.classList.toggle('inq', inQuiz);
     document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (TAB_OF[p[0]] || '')));
@@ -816,19 +1054,24 @@
       case '': return viewHome();
       case 'subjects': return viewSubjects();
       case 'ch': return viewChapters(p[1]);
-      case 'setup': return p[2] === 't' ? viewSetup(p[1], 'all', decodeURIComponent(p[3] || '')) : viewSetup(p[1] || 'all', p[2]);
+      case 'setup': return p[2] === 't' ? viewSetup(p[1], p[4] || 'all', decodeURIComponent(p[3] || '')) : viewSetup(p[1] || 'all', p[2]);
       case 'quiz': return viewQuiz();
       case 'result': return viewResult();
       case 'stats': return viewStats();
       case 'cards': return viewCards();
       case 'oqhome': return viewOqHome();
-      case 'oqset': return viewOqSet(p[1] || 'keikaku', p[2] === 't' ? decodeURIComponent(p[3] || '') : '', p[2] && p[2] !== 't' ? p[2] : '');
+      case 'oqset': return viewOqSet(p[1] || 'keikaku', p[2] === 't' ? decodeURIComponent(p[3] || '') : '', p[2] === 't' ? p[4] || '' : p[2] || '');
       case 'oq': return viewOq();
       case 'jr': return viewJr(p[1]);
       case 'trend': return viewTrend(p[1]);
       case 'year': return viewYear();
       case 'mock': return viewMockList();
       case 'review': return viewReview();
+      case 'notes': return viewNotes();
+      case 'listen': return viewListen();
+      case 'num':
+        if (!D.num) { $app.innerHTML = `<p class="empty">読み込み中…</p>`; loadNum().then(() => { if ((location.hash || '').startsWith('#/num')) render(); }); return; }
+        return viewNum();
       case 'settings': return viewSettings();
       default: return viewHome();
     }
@@ -839,7 +1082,7 @@
   if (navCards && !(D.cards || []).length) navCards.remove();
   const navJr = nav && nav.querySelector('a[href="#/jr"]');
   jrReady.then(() => { if (navJr && !JR.length) navJr.remove(); });
-  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', () => { justAns = null; window.scrollTo(0, 0); render(); });
   render();
   const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
   ready.then(rerender);

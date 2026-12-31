@@ -1,9 +1,9 @@
 // 通信が 3 秒以内に届けば最新を使って控えも更新し、届かなければ控えを使う
-const C = 'k1q-233a7b434f';         // 版名：publish.bat（work\scripts\swver.py）がデータとコードの内容ハッシュから書く
+const C = 'k1q-5efef9e670';         // 版名：publish.bat（work\scripts\swver.py）がデータとコードの内容ハッシュから書く
 const IMG = 'k1q-img';       // 実例集の写真（開いたものだけ控える）
 const WAIT = 3000;
 // 控えを作るときは HTTP の控えを確かめてから使う（no-cache：変わっていなければ 304 で中身を送らない）
-const FILES = ['./', './index.html', './app.js', './style.css', './data.js', './data_keikaku.js', './data_kankyo.js', './data_houki.js', './data_kouzou.js', './data_sekou.js', './data_jr.js', './manifest.json', './icon.svg'];
+const FILES = ['./', './index.html', './app.js', './style.css', './data.js', './data_keikaku.js', './data_kankyo.js', './data_houki.js', './data_kouzou.js', './data_sekou.js', './data_jr.js', './data_num.js', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim()));

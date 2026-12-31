@@ -289,3 +289,33 @@ input[type=search] { min-width: 0; }
   table.trend td.hc { width: 3.2em; }
 }
 @media (min-width: 900px) { .qnav { padding-left: max(24px, calc((100vw - 780px) / 2 + 24px)); padding-right: max(24px, calc((100vw - 780px) / 2 + 24px)); } }
+
+/* 覚えやすくする機能（261228）：復習・自信・メモ・数値カード・読み上げ・苦手マップ */
+.trev { color: var(--acc); }
+.trev b { color: var(--acc); }
+.rvn { color: var(--acc); font-variant-numeric: tabular-nums; }
+.drow, .nrow { cursor: default; align-items: flex-start; }
+.drow .name, .nrow .name { font-size: 0.92em; line-height: 1.55; }
+.nrow .ntx { display: block; margin-top: 4px; padding: 6px 10px; background: var(--sub); border-radius: 6px; color: var(--tx); white-space: pre-wrap; word-break: break-all; }
+.conf { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.conf .cl { font-size: 0.85em; color: var(--tx2); }
+.cbtn { min-height: 40px; padding: 6px 14px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); cursor: pointer; font-size: 0.92em; }
+.cbtn.on { border-color: var(--acc); background: var(--acc-bg); color: var(--acc); font-weight: 600; }
+.mynote { margin: 12px 0 4px; }
+.mynote label { display: block; font-size: 0.85em; color: var(--tx2); margin-bottom: 4px; }
+.mynote textarea { width: 100%; font: inherit; font-size: 0.95em; line-height: 1.6; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--tx); resize: vertical; min-height: 64px; }
+.mynote textarea:focus { outline: 2px solid var(--acc-bg); border-color: var(--acc); }
+.mynote .nn { display: block; text-align: right; }
+.ncard { min-height: 180px; display: flex; flex-direction: column; }
+.ncard .nx { font-size: 1.08em; line-height: 2; margin: 12px 0 8px; flex: 1; }
+.nblank { display: inline-block; height: 1.3em; vertical-align: -0.25em; border-bottom: 2px solid var(--acc); background: var(--acc-bg); margin: 0 2px; border-radius: 2px; }
+.nans { color: var(--acc); border-bottom: 2px solid var(--acc); padding: 0 2px; }
+.nok { color: var(--acc); font-weight: 600; }
+.nhint { margin: 0; }
+#nt { margin: 0 0 4px; }
+table.wmap td.wm { width: 4.2em; }
+table.wmap td.wm a { display: block; padding: 6px 0; }
+table.wmap td.wn { width: 3em; color: var(--tx2); font-size: 0.9em; }
+@media (min-width: 700px) { table.wmap { width: 100%; } }
+.lctl .btn { flex: 1; }
+#lnow .oqt { margin-top: 4px; }
