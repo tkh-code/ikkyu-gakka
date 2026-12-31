@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="300" viewBox="0 0 540 300">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="200" y="90" width="240" height="160" fill="none" stroke="#000" stroke-width="3"/>
+<line x1="20" y1="130" x2="95" y2="130" stroke="#000" stroke-width="1.5"/>
+<path d="M95 130 l-10 -5 v10 z" fill="#000"/>
+<line x1="20" y1="170" x2="95" y2="170" stroke="#000" stroke-width="1.5"/>
+<path d="M95 170 l-10 -5 v10 z" fill="#000"/>
+<line x1="20" y1="210" x2="95" y2="210" stroke="#000" stroke-width="1.5"/>
+<path d="M95 210 l-10 -5 v10 z" fill="#000"/>
+<text x="57" y="115" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#000">風</text>
+<text x="190" y="166.0" font-family="sans-serif" font-size="14" text-anchor="end" fill="#000">西面</text>
+<text x="190" y="186.0" font-family="sans-serif" font-size="16" text-anchor="end" fill="#000">+0.7</text>
+<text x="450" y="166.0" font-family="sans-serif" font-size="14" text-anchor="start" fill="#000">東面</text>
+<text x="450" y="186.0" font-family="sans-serif" font-size="16" text-anchor="start" fill="#000">−0.4</text>
+<text x="320.0" y="78" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#000">北面　−0.6</text>
+<text x="320.0" y="276" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#000">南面　−0.6</text>
+<text x="320.0" y="164.0" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000">建築物（平面）</text>
+<text x="320.0" y="186.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">数値は各壁面の風圧係数</text>
+</svg>
