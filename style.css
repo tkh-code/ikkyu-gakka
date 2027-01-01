@@ -319,3 +319,18 @@ table.wmap td.wn { width: 3em; color: var(--tx2); font-size: 0.9em; }
 @media (min-width: 700px) { table.wmap { width: 100%; } }
 .lctl .btn { flex: 1; }
 #lnow .oqt { margin-top: 4px; }
+
+/* 解いた量の円グラフ */
+.pieh { display: flex; align-items: center; gap: 16px; margin: 12px 0; }
+.pie { margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.pie svg { display: block; flex: none; }
+.pie .pp { font-size: 6.4px; font-weight: 700; fill: var(--tx); font-variant-numeric: tabular-nums; }
+.pie.psm .pp { font-size: 7.6px; }
+.pie figcaption span { display: block; font-size: 1em; }
+.pie figcaption { margin-top: 4px; text-align: center; font-size: 0.8em; color: var(--tx2); line-height: 1.35; }
+.pie figcaption b { display: block; color: var(--tx); font-weight: 600; overflow-wrap: anywhere; }
+.plg { list-style: none; margin: 0; padding: 0; font-size: 0.9em; color: var(--tx2); }
+.plg li { display: flex; align-items: center; gap: 6px; margin: 3px 0; white-space: nowrap; }
+.plg i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.plg b { color: var(--tx); font-variant-numeric: tabular-nums; }
+.pies { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 12px 8px; margin: 8px 0 16px; }

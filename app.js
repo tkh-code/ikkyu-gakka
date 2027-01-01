@@ -137,6 +137,38 @@
   }
   const subjQs = s => QS.filter(q => q.subject === s && isMain(q));
   const subjStats = s => stat(subjQs(s));
+  // ---------- 円グラフ（解いた量）：正解・間違い・まだ の 3 分け ----------
+  // 直近の回答が正解→正解、false か 古い記録だけ（今の版の回答なし＝null）→間違い、記録なし→まだ
+  function split(list) {
+    let ok = 0, ng = 0, un = 0;
+    list.forEach(q => { if (tally(q).n === 0) un++; else if (lastOk(q) === true) ok++; else ng++; });
+    if (ok + ng + un !== list.length) console.warn('split: 数が合わない', ok, ng, un, list.length);
+    return { ok, ng, un, total: list.length };
+  }
+  const PIE_C = { ok: '#1D4ED8', ng: '#93C5FD', un: '#E5E7EB', done: '#1D4ED8' };
+  const PIE_L = { ok: '正解', ng: '間違い', un: 'まだ', done: '解いた' };
+  // sp：{ok,ng,un,total} か {done,un,total}。弧は円周 100（pathLength）で、0 でない弧は最小 1.5（1 問でも見える）
+  function pie(sp, size, name, cls, key) {
+    const keys = ('done' in sp ? ['done', 'un'] : ['ok', 'ng', 'un']).filter(k => sp[k] > 0);
+    const tot = sp.total || 0, done = 'done' in sp ? sp.done : sp.ok + sp.ng;
+    let len = keys.map(k => Math.max(1.5, sp[k] / tot * 100));
+    const over = len.reduce((a, x) => a + x, 0) - 100;
+    if (over > 0) { const i = len.indexOf(Math.max(...len)); len[i] -= over; }
+    const gap = keys.length > 1 ? 0.6 : 0;
+    let acc = 0, arcs = '';
+    keys.forEach((k, i) => {
+      arcs += `<circle cx="18" cy="18" r="15.9" pathLength="100" fill="none" stroke="${PIE_C[k]}" stroke-width="4" data-k="${k}" data-len="${len[i].toFixed(2)}" stroke-dasharray="${Math.max(0.3, len[i] - gap).toFixed(2)} ${(100 - len[i] + gap).toFixed(2)}" stroke-dashoffset="${(25 - acc).toFixed(2)}"/>`;
+      acc += len[i];
+    });
+    if (!tot || !keys.length) arcs = `<circle cx="18" cy="18" r="15.9" fill="none" stroke="${PIE_C.un}" stroke-width="4"/>`;
+    const p = tot ? Math.round(done / tot * 100) : 0;
+    const aria = `${name} ` + ('done' in sp ? `解いた ${sp.done}・まだ ${sp.un}` : `正解 ${sp.ok}・間違い ${sp.ng}・まだ ${sp.un}`) + `、${tot}問中`;
+    const da = Object.entries(sp).map(([k, v]) => ` data-${k}="${v}"`).join('');
+    return `<figure class="pie ${cls || ''}"${key ? ` data-s="${key}"` : ''}><svg viewBox="0 0 36 36" width="${size}" height="${size}" role="img" aria-label="${esc(aria)}"${da}>${arcs}` +
+      `<text x="18" y="19.6" text-anchor="middle" class="pp">${done && !p ? '1%未満' : p + '%'}</text></svg>` +
+      `<figcaption><b>${esc(name)}</b><span>${done}/${tot}問</span></figcaption></figure>`;
+  }
+  const pieLegend = sp => `<ul class="plg">` + ('done' in sp ? ['done', 'un'] : ['ok', 'ng', 'un']).map(k => `<li><i style="background:${PIE_C[k]}"></i>${PIE_L[k]} <b>${sp[k]}</b></li>`).join('') + `</ul>`;
   // 科目ファイルを読む前の仮の数（data.js の問題数と記録の id から）。読み終えたら描き直す
   function roughStats(s) {
     let tried = 0, n = 0, c = 0;
@@ -248,6 +280,12 @@
       <span>今日 <b>${di.today}</b>/${goal}問</span>${nDue === null ? '' : `<a class="trev" href="#/review">復習 <b>${nDue}</b>問</a>`}<span>正答率 <b>${allSt.n ? allSt.rate + '%' : '—'}</b></span></div>
       ${meter(Math.min(100, pct(di.today, goal)))}
       <p class="tnote">${di.today >= goal ? `<span class="done">今日の目標 ${goal}問 を達成しました。</span>` : `目標は 1 日に解く数の合計（4択と一問一答、設定で 10・20・30）。今日の10問は 1 回分です。`}</p></section>`;
+    {   // 解いた量の円（4択全体）。読み込み前は 解いた／まだ の 2 分け
+      let sp;
+      if (isReady) sp = split(all);
+      else { const r = Object.keys(SUBJ).map(roughStats); const t = r.reduce((x, y) => x + y.total, 0), d = r.reduce((x, y) => x + y.tried, 0); sp = { done: d, un: t - d, total: t }; }
+      h += `<div class="pieh" id="pieHome">${pie(sp, 96, '4択', 'pbig')}${pieLegend(sp)}</div>`;
+    }
     h += `<h2>科目<span class="h2s">解いた数／問題数・正答率</span></h2>` + tilesHtml();
     const nW = isReady ? all.filter(isWrong).length : null;
     const kk = nOQ;
@@ -662,6 +700,12 @@
   function viewStats() {
     const di = daysInfo();
     let h = `<h1>記録</h1><div class="sum"><div><b>${di.week}</b><small>日</small><span>今週</span></div><div><b>${di.streak}</b><small>日</small><span>つづけて</span></div><div><b>${di.days}</b><small>日</small><span>学んだ日</span></div></div>`;
+    {   // 解いた量の円：4択全体・科目ごと・一問一答（実例集由来は除く）
+      const spA = split(QS.filter(isMain)), oq = OQ.filter(x => !x.jr), spO = split(oq);
+      h += `<h2>解いた量<span class="h2s">直近の回答で分けた数</span></h2><div class="pieh" id="pieAll">${pie(spA, 120, '4択', 'pbig')}${pieLegend(spA)}</div>`;
+      h += `<div class="pies" id="pieSubj">` + Object.keys(SUBJ).map(s => pie(split(subjQs(s)), 72, SUBJ[s], 'psm', s)).join('') + `</div>`;
+      if (oq.length) h += `<div class="pieh" id="pieOq">${pie(spO, 120, '一問一答', 'pbig')}${pieLegend(spO)}</div><p class="small">一問一答の円に実例集の一問一答は含みません。</p>`;
+    }
     h += `<table><tr><th>科目</th><th>解いた</th><th>直近正解</th><th>正答率</th></tr>`;
     Object.keys(SUBJ).forEach(s => { const st = subjStats(s); h += `<tr><td>${esc(SUBJ[s])}</td><td>${st.tried}/${st.total}</td><td>${st.lastOk}</td><td>${st.n ? st.rate + '%' : '—'}</td></tr>`; });
     h += `</table><h2>一問一答</h2><table><tr><th>科目</th><th>解いた</th><th>正答率</th></tr>`;
