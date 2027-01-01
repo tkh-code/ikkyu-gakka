@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="440" viewBox="0 0 560 440">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="90.0,62.0 450.0,62.0 450.0,350.0 90.0,350.0" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+<line x1="126.0" y1="350.0" x2="126.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="162.0" y1="350.0" x2="162.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="198.0" y1="350.0" x2="198.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="234.0" y1="350.0" x2="234.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="270.0" y1="350.0" x2="270.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="306.0" y1="350.0" x2="306.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="342.0" y1="350.0" x2="342.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="378.0" y1="350.0" x2="378.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="414.0" y1="350.0" x2="414.0" y2="62.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="314.0" x2="450.0" y2="314.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="278.0" x2="450.0" y2="278.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="242.0" x2="450.0" y2="242.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="206.0" x2="450.0" y2="206.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="170.0" x2="450.0" y2="170.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="134.0" x2="450.0" y2="134.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="90.0" y1="98.0" x2="450.0" y2="98.0" stroke="#bbb" stroke-width="0.8"/>
+<line x1="126.0" y1="350.0" x2="198.0" y2="350.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="306.0" y1="350.0" x2="378.0" y2="350.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="198.0" y1="62.0" x2="306.0" y2="62.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="198.0" y1="206.0" x2="342.0" y2="206.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="90.0" y1="242.0" x2="90.0" y2="170.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="450.0" y1="314.0" x2="450.0" y2="242.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="450.0" y1="170.0" x2="450.0" y2="62.0" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<line x1="90.0" y1="386.0" x2="450.0" y2="386.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="90.0" y1="380.0" x2="90.0" y2="392.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="450.0" y1="380.0" x2="450.0" y2="392.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="270.0" y="380.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">10 m</text>
+<line x1="54.0" y1="62.0" x2="54.0" y2="350.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="48.0" y1="62.0" x2="60.0" y2="62.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="48.0" y1="350.0" x2="60.0" y2="350.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="46.0" y="211.0" font-family="sans-serif" font-size="15" text-anchor="end" fill="#000">8 m</text>
+<text x="270.0" y="422.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">細線は 1 m 間隔、太線は耐力壁（壁倍率 1）</text>
+<text x="500.0" y="72.0" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">Y</text>
+<line x1="500.0" y1="116.0" x2="500.0" y2="76.4" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="500.0,76.4 503.1,83.8 496.9,83.8" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+<text x="548.0" y="128.2" font-family="sans-serif" font-size="17" text-anchor="middle" font-weight="bold" fill="#000">X</text>
+<line x1="500.0" y1="116.0" x2="535.0" y2="116.0" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="535.0,116.0 527.6,119.1 527.6,112.9" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+</svg>

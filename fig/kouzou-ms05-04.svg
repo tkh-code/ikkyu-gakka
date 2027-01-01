@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="330" viewBox="0 0 560 330">
+<rect width="100%" height="100%" fill="#fff"/>
+<line x1="110.0" y1="270.0" x2="110.0" y2="90.0" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+<line x1="110.0" y1="90.0" x2="470.0" y2="90.0" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+<line x1="470.0" y1="90.0" x2="470.0" y2="270.0" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+<line x1="92.0" y1="270.0" x2="128.0" y2="270.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<line x1="92.0" y1="270.0" x2="86.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="101.0" y1="270.0" x2="95.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="110.0" y1="270.0" x2="104.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="119.0" y1="270.0" x2="113.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="128.0" y1="270.0" x2="122.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="452.0" y1="270.0" x2="488.0" y2="270.0" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+<line x1="452.0" y1="270.0" x2="446.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="461.0" y1="270.0" x2="455.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="470.0" y1="270.0" x2="464.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="479.0" y1="270.0" x2="473.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="488.0" y1="270.0" x2="482.0" y2="278.0" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="40.0" y1="90.0" x2="106.0" y2="90.0" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="106.0,90.0 95.9,94.3 95.9,85.7" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+<text x="44.0" y="80.0" font-family="sans-serif" font-size="17" text-anchor="start" font-style="italic" fill="#000">P</text>
+<line x1="290.0" y1="20.0" x2="290.0" y2="87.0" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="290.0,87.0 285.7,76.9 294.3,76.9" fill="#000" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+<text x="290.0" y="14.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">100 kN</text>
+<text x="118.0" y="180.0" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000">柱 Mp＝300 kN·m</text>
+<text x="380.0" y="78.0" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000">梁 Mp＝150 kN·m</text>
+<line x1="110.0" y1="310.0" x2="290.0" y2="310.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="110.0" y1="304.0" x2="110.0" y2="316.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="290.0" y1="304.0" x2="290.0" y2="316.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="200.0" y="304.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">4 m</text>
+<line x1="290.0" y1="310.0" x2="470.0" y2="310.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="290.0" y1="304.0" x2="290.0" y2="316.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="470.0" y1="304.0" x2="470.0" y2="316.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="380.0" y="304.0" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#000">4 m</text>
+<line x1="520.0" y1="90.0" x2="520.0" y2="270.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="514.0" y1="90.0" x2="526.0" y2="90.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="514.0" y1="270.0" x2="526.0" y2="270.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<text x="528.0" y="185.0" font-family="sans-serif" font-size="15" text-anchor="start" fill="#000">4 m</text>
+</svg>
